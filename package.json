@@ -1,0 +1,20 @@
+{
+  "name": "yikaotong-pro-app",
+  "version": "2026.2.0",
+  "description": "医考通 Pro 2026新考纲版 - 医学执业/助理医师刷题 App (gh CLI 全自动发版 + Android APK + iOS PWA)",
+  "private": true,
+  "scripts": {
+    "prepare:web": "node scripts/prepare-web.js",
+    "cap:sync": "npx cap sync",
+    "cap:android": "npx cap add android && node scripts/setup-android-icons.js && npx cap sync android",
+    "cap:ios": "npx cap add ios && npx cap sync ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "6.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/android": "6.2.0",
+    "@capacitor/cli": "6.2.0",
+    "@capacitor/ios": "6.2.0"
+  }
+}

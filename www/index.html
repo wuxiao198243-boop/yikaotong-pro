@@ -1,0 +1,2442 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <!-- iOS / Android 原生视口与全面屏安全区适配 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="医考通Pro" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0284c7" id="meta-theme-color" />
+  <title>医考通 Pro 2026新考纲版 · 执业/助理医师刷题</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', '"PingFang SC"', '"Hiragino Sans GB"', '"Microsoft YaHei"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              DEFAULT: 'var(--brand)',
+              light: 'var(--brand-light)',
+              dark: 'var(--brand-dark)',
+              soft: 'var(--brand-soft)',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* 现代医疗蓝绿极简原生主题变量 */
+    :root {
+      --brand: #0284c7;
+      --brand-light: #0ea5e9;
+      --brand-dark: #0369a1;
+      --brand-soft: rgba(2, 132, 199, 0.12);
+    }
+    body[data-category="中医"] {
+      --brand: #0f766e;
+      --brand-light: #14b8a6;
+      --brand-dark: #115e59;
+      --brand-soft: rgba(15, 118, 110, 0.12);
+    }
+    body[data-category="口腔"] {
+      --brand: #0891b2;
+      --brand-light: #06b6d4;
+      --brand-dark: #0e7490;
+      --brand-soft: rgba(8, 145, 178, 0.12);
+    }
+    body[data-category="公卫人文"] {
+      --brand: #059669;
+      --brand-light: #10b981;
+      --brand-dark: #047857;
+      --brand-soft: rgba(5, 150, 105, 0.12);
+    }
+
+    /* 字号档位控制 */
+    body[data-font="sm"] { --q-stem: 0.95rem; --q-opt: 0.875rem; }
+    body[data-font="md"] { --q-stem: 1.05rem; --q-opt: 0.9375rem; }
+    body[data-font="lg"] { --q-stem: 1.2rem; --q-opt: 1.05rem; }
+    .q-stem-text { font-size: var(--q-stem, 1.05rem); line-height: 1.65; }
+    .q-opt-text { font-size: var(--q-opt, 0.9375rem); line-height: 1.55; }
+
+    /* iOS 灵动岛与底部安全区适配 */
+    .safe-top {
+      padding-top: max(0.75rem, env(safe-area-inset-top));
+    }
+    .safe-bottom {
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+    .main-safe-pb {
+      padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+    }
+
+    body {
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @keyframes popIn {
+      0% { transform: scale(0.96); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      50% { transform: translateX(5px); }
+      75% { transform: translateX(-3px); }
+    }
+    .animate-pop { animation: popIn 0.2s ease-out forwards; }
+    .animate-shake { animation: shake 0.3s ease-in-out; }
+    .ring-progress { transition: stroke-dashoffset 0.65s cubic-bezier(0.4, 0, 0.2, 1); }
+  </style>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+</head>
+<body data-category="临床" data-font="md" class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen antialiased selection:bg-brand/20">
+
+  <!-- 主应用外壳 -->
+  <div id="app-shell" class="max-w-3xl mx-auto min-h-screen flex flex-col relative bg-slate-50 dark:bg-slate-950 sm:shadow-xl sm:border-x border-slate-200/70 dark:border-slate-800/80">
+
+    <!-- 主内容滚动区 -->
+    <main id="main-content" class="flex-1 safe-top main-safe-pb px-4 sm:px-6">
+      <!-- 动态视图 -->
+    </main>
+
+    <!-- 底部固定 5 标签原生风格导航栏 -->
+    <nav id="bottom-nav" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-3xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-lg border-t border-slate-200/80 dark:border-slate-800 z-40 px-2 pt-1.5 safe-bottom">
+      <div class="grid grid-cols-5 gap-1">
+        <button onclick="navigate('home')" data-nav="home" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-[11px] font-semibold transition-colors">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          <span>首页</span>
+        </button>
+        <button onclick="navigate('practice_hub')" data-nav="practice_hub" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-[11px] font-semibold transition-colors">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+          <span>刷题</span>
+        </button>
+        <button onclick="navigate('mock_setup')" data-nav="mock_setup" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-[11px] font-semibold transition-colors">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+          <span>模考</span>
+        </button>
+        <button onclick="navigate('wrong')" data-nav="wrong" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-[11px] font-semibold transition-colors">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+          <span>错题本</span>
+        </button>
+        <button onclick="navigate('bank_ai')" data-nav="bank_ai" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-[11px] font-semibold transition-colors">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
+          <span>题库/AI</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- 全局 Toast 提示 -->
+  <div id="toast-container" class="fixed top-6 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none w-11/12 max-w-md safe-top"></div>
+
+  <!-- 全局通用弹窗 Modal -->
+  <div id="modal-overlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4" onclick="if(event.target===this) closeModal()">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl w-full max-w-lg max-h-[85vh] flex flex-col overflow-hidden animate-pop border border-slate-200 dark:border-slate-800">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-800">
+        <h3 id="modal-title" class="font-extrabold text-base text-slate-900 dark:text-white">提示</h3>
+        <button onclick="closeModal()" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="modal-body" class="p-5 overflow-y-auto text-sm text-slate-600 dark:text-slate-300"></div>
+      <div id="modal-footer" class="px-5 py-3.5 border-t border-slate-100 dark:border-slate-800 flex justify-end gap-2.5 bg-slate-50/70 dark:bg-slate-800/40"></div>
+    </div>
+  </div>
+
+  <!-- 底部抽屉 Sheet（答题卡等） -->
+  <div id="sheet-overlay" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-end justify-center" onclick="if(event.target===this) closeSheet()">
+    <div class="bg-white dark:bg-slate-900 rounded-t-3xl w-full max-w-3xl max-h-[75vh] flex flex-col shadow-2xl border-t border-slate-200 dark:border-slate-800 animate-pop safe-bottom">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-800">
+        <div class="flex items-center gap-2">
+          <h3 id="sheet-title" class="font-extrabold text-base">答题卡</h3>
+          <span id="sheet-subtitle" class="text-xs text-slate-500"></span>
+        </div>
+        <button onclick="closeSheet()" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="sheet-body" class="p-5 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <script>
+    /*************************************************************************
+     * 1. 2026 最新考纲元数据与 60 道全量真题级题库
+     *************************************************************************/
+    const OPTION_LETTERS = ['A', 'B', 'C', 'D', 'E'];
+
+    const SYLLABUS_2026_INFO = {
+      '临床': {
+        version: '2024/2026 临床执业/助理最新大纲',
+        summary: '新增《中医学基础》必考模块（阴阳五行、五脏、八纲辨证等）；同步 2024 版中国心衰指南（新四联 SGLT2i）、2024 中国高血压防治指南及 2 型糖尿病心肾获益一线用药更新。',
+        levels: [
+          { name: '临床执业医师', fullScore: 600, passScore: 360 },
+          { name: '临床执业助理医师', fullScore: 300, passScore: 180 }
+        ]
+      },
+      '中医': {
+        version: '2025/2026 中医执业/助理新大纲',
+        summary: '《中医经典》（黄帝内经、伤寒论、金匮要略、温病学）分值大幅上调至 30 分并前移至第一单元，强化原文辨证与方证对应考核。',
+        levels: [
+          { name: '中医执业医师', fullScore: 600, passScore: 360 },
+          { name: '中医执业助理医师', fullScore: 300, passScore: 180 }
+        ]
+      },
+      '公卫人文': {
+        version: '2026 医学人文新大纲 & 2025新《传染病防治法》',
+        summary: '全面落地 2025年9月1日施行的新《传染病防治法》：法定传染病 40 种（甲2乙27丙11）；新增新冠/猴痘(乙)、手足口(丙)；合并人感染新亚型流感；乙类甲管仅保留 SARS 与肺炭疽；确立依法报告排除免责机制。',
+        levels: [
+          { name: '公共卫生执业医师', fullScore: 600, passScore: 360 },
+          { name: '公共卫生助理医师', fullScore: 300, passScore: 180 }
+        ]
+      },
+      '口腔': {
+        version: '2026 口腔执业/助理大纲',
+        summary: '聚焦牙体牙髓、牙周、颌面外科、口腔修复、口腔组织病理及预防口腔医学高频临床病例与操作规范。',
+        levels: [
+          { name: '口腔执业医师', fullScore: 600, passScore: 360 },
+          { name: '口腔执业助理医师', fullScore: 300, passScore: 180 }
+        ]
+      }
+    };
+
+    // 完整 60 道 2026 新考纲高质量题库（临床22 + 中医16 + 公卫人文12 + 口腔10）
+    const BUILTIN_QUESTIONS = [
+      // ==================== 一、临床类别（22题） ====================
+      // --- 2024/2026 临床大纲新增《中医学基础》必考题 3 题 ---
+      {
+        id: 'CL01', category: '临床', subject: '中医学基础', type: 'A1',
+        syllabusTag: '2024/26临床新增', isNew2026: true,
+        stem: '根据中医学五行相克规律，木之“所不胜”之行是',
+        options: ['火', '土', '金', '水', '木'],
+        answer: 2,
+        keyPoint: '五行相克：所胜与所不胜',
+        mnemonic: '克我所不胜，我克是所胜；金克木，故金为木之所不胜',
+        explanation: '【依据：2024/2026临床大纲新增《中医学基础》】五行相克次序为木克土、土克水、水克火、火克金、金克木。“克我”者为所不胜，“我克”者为所胜。克木者为金，故木之所不胜为金。'
+      },
+      {
+        id: 'CL02', category: '临床', subject: '中医学基础', type: 'A1',
+        syllabusTag: '2024/26临床新增', isNew2026: true,
+        stem: '中医学五脏生理功能中，既主运化水谷精微，又主统摄血液运行于脉中而不逸出脉外的脏腑是',
+        options: ['心', '肝', '脾', '肺', '肾'],
+        answer: 2,
+        keyPoint: '脾主运化与脾主统血',
+        mnemonic: '脾为后天之本，运化水谷又统血',
+        explanation: '【依据：2024/2026临床大纲新增《中医学基础》】脾的生理功能为主运化（运化水谷与水液）和主统血（统摄血液在脉内正常运行，防止出血），被称为“气血生化之源”、“后天之本”。'
+      },
+      {
+        id: 'CL03', category: '临床', subject: '中医学基础', type: 'A2',
+        syllabusTag: '2024/26临床新增', isNew2026: true,
+        stem: '患者恶寒重、发热轻、无汗、头身疼痛、鼻塞流清涕、舌苔薄白、脉浮紧。按照中医八纲辨证，该证候属于',
+        options: ['表热证', '表寒证', '里寒证', '里实热证', '半表半里证'],
+        answer: 1,
+        keyPoint: '八纲辨证：表寒证典型表现',
+        mnemonic: '恶寒重发热轻、无汗苔白脉浮紧——表寒证',
+        explanation: '【依据：2024/2026临床大纲新增《中医学基础》】恶寒发热并见、脉浮为表证；恶寒重发热轻、无汗、流清涕、苔薄白、脉紧为寒象，合为表寒证（外感风寒表实证）。'
+      },
+      // --- 最新临床指南更新题 3 题 ---
+      {
+        id: 'CL04', category: '临床', subject: '循环系统', type: 'A1',
+        syllabusTag: '指南更新', isNew2026: true,
+        stem: '根据《中国心力衰竭诊断和治疗指南（2024）》，射血分数降低的心力衰竭（HFrEF）改善预后的“新四联”基石药物不包括',
+        options: ['ARNI（沙库巴曲缬沙坦）或ACEI/ARB', 'β受体拮抗剂', '盐皮质激素受体拮抗剂（MRA）', '钠-葡萄糖共转运蛋白2抑制剂（SGLT2i）', '洋地黄类强心药（地高辛）'],
+        answer: 4,
+        keyPoint: 'HFrEF“新四联”基石治疗方案',
+        mnemonic: '心衰新四联：沙库/普利、洛尔、螺内酯、达格列净（SGLT2i）',
+        explanation: '【依据：2024版中国心衰指南】HFrEF标准“新四联”为：ARNI/ACEI/ARB + β受体阻滞剂 + MRA + SGLT2i（无论是否合并糖尿病均推荐，可显著降低心血管死亡和心衰住院风险）。地高辛仅用于改善症状或控制房颤心室率，不降低死亡率。'
+      },
+      {
+        id: 'CL05', category: '临床', subject: '循环系统', type: 'A2',
+        syllabusTag: '指南更新', isNew2026: true,
+        stem: '男，58岁，无糖尿病及慢性肾病史，非同日3次诊室血压均在 164/102mmHg 左右。按照《中国高血压防治指南（2024年修订版）》，其血压分级及初始药物治疗策略应为',
+        options: ['1级高血压，单药起始', '2级高血压，推荐直接启动两药联合（优选单片复方制剂）', '3级高血压，必须静脉降压', '2级高血压，仅生活方式干预观察6个月', '正常高值，无需用药'],
+        answer: 1,
+        keyPoint: '2024高血压指南分级与初始联合用药',
+        mnemonic: '140/90是一级，160/100是二级，二级及以上直接联合启动',
+        explanation: '【依据：2024中国高血压防治指南】收缩压160~179mmHg和/或舒张压100~109mmHg为2级高血压。指南推荐对血压≥160/100mmHg或高于目标血压20/10mmHg的高危患者，直接启动两药联合治疗（优先选择单片复方制剂SPC）。'
+      },
+      {
+        id: 'CL06', category: '临床', subject: '内分泌系统', type: 'A2',
+        syllabusTag: '指南更新', isNew2026: true,
+        stem: '男，63岁，2型糖尿病史8年，合并动脉粥样硬化性心血管疾病（ASCVD）及慢性肾脏病（eGFR 48ml/min，尿白蛋白/肌酐比值升高）。在二甲双胍基础上，指南优先推荐联用具有明确心肾获益的药物是',
+        options: ['格列本脲', '阿卡波糖', 'SGLT2抑制剂或GLP-1受体激动剂', '瑞格列奈', '吡格列酮'],
+        answer: 2,
+        keyPoint: '2型糖尿病合并ASCVD/CKD的优先用药',
+        mnemonic: '糖合并心肾，列净（SGLT2i）与肽类（GLP-1RA）优先选',
+        explanation: '【依据：中国2型糖尿病防治指南及ADA最新更新】2型糖尿病合并ASCVD、心衰或CKD患者，无论HbA1c是否达标，均优先推荐加用具有明确心血管和肾脏保护证据的SGLT2i或GLP-1RA。'
+      },
+      // --- 临床核心高频 16 题 ---
+      {
+        id: 'CL07', category: '临床', subject: '呼吸系统', type: 'A1',
+        syllabusTag: '核心高频', isNew2026: false,
+        stem: '确诊慢性阻塞性肺疾病（COPD）的肺功能金标准是吸入支气管扩张剂后',
+        options: ['FEV1占预计值百分比 < 80%', 'FEV1/FVC < 0.70', 'RV/TLC > 40%', 'DLCO 显著降低', '支气管舒张试验阳性'],
+        answer: 1,
+        keyPoint: 'COPD诊断金标准',
+        mnemonic: '慢阻肺看比值，吸药后FEV1/FVC小于0.70',
+        explanation: '【依据：临床执业大纲】持续气流受限是COPD的特征，诊断金标准为吸入支气管扩张剂后FEV1/FVC < 0.70；FEV1%预计值用于严重程度GOLD分级。'
+      },
+      {
+        id: 'CL08', category: '临床', subject: '呼吸系统', type: 'A2',
+        syllabusTag: '核心高频', isNew2026: false,
+        stem: '男，21岁，瘦高体型。打球时突发右侧胸痛、气促。查体：气管向左侧移位，右侧胸廓饱满，叩诊鼓音，呼吸音消失。最可能的诊断是',
+        options: ['右侧大量胸腔积液', '右侧自发性气胸', '右侧大叶性肺炎', '急性肺血栓栓塞', '急性心肌梗死'],
+        answer: 1,
+        keyPoint: '自发性气胸典型体征',
+        mnemonic: '瘦高男突胸痛，患侧鼓音气管移健侧——气胸',
+        explanation: '【依据：临床执业大纲】瘦高青年剧烈活动后突发胸痛呼吸困难，患侧叩诊鼓音、呼吸音消失、气管向健侧移位，为自发性气胸典型表现。'
+      },
+      {
+        id: 'CL09', category: '临床', subject: '循环系统', type: 'A1',
+        syllabusTag: '核心高频', isNew2026: false,
+        stem: '急性心肌梗死发生后，血清中最早升高的心肌坏死标志物是',
+        options: ['肌钙蛋白I（cTnI）', '肌钙蛋白T（cTnT）', '肌红蛋白（Mb）', 'CK-MB', 'LDH'],
+        answer: 2,
+        keyPoint: '心肌坏死标志物动态演变',
+        mnemonic: '红早钙特酶再梗（肌红蛋白2h最早，肌钙蛋白最特异）',
+        explanation: '【依据：临床执业大纲】肌红蛋白（Mb）发病2小时内即升高，是最早升高的标志物但特异性低；cTnI/cTnT最具特异性；CK-MB适合监测再梗死。'
+      },
+      {
+        id: 'CL10', category: '临床', subject: '循环系统', type: 'A2',
+        syllabusTag: '核心高频', isNew2026: false,
+        stem: '女，66岁，高血压史12年。夜间睡眠中突然憋醒，被迫端坐，咳粉红色泡沫痰，双肺满布湿啰音，心率120次/分。首选的抢救措施不包括',
+        options: ['高流量吸氧（可酒精湿化）', '端坐位、双腿下垂', '静脉注射呋塞米', '静脉滴注硝普钠或硝酸甘油', '立即大量快速静脉补液'],
+        answer: 4,
+        keyPoint: '急性左心衰（肺水肿）急救原则',
+        mnemonic: '端坐吸氧强心利尿扩血管，严禁快速大量补液',
+        explanation: '【依据：临床执业大纲】急性左心衰核心机制是前负荷过重与肺淤血，抢救应坐位双腿下垂、吸氧、利尿、扩血管、必要时吗啡镇静，绝对禁忌大量快速补液以免加重肺水肿。'
+      },
+      {
+        id: 'CL11', category: '临床', subject: '消化系统', type: 'A1',
+        syllabusTag: '核心高频', isNew2026: false,
+        stem: '十二指肠溃疡（DU）最典型的疼痛节律特点是',
+        options: ['进食—疼痛—缓解', '疼痛—进食—缓解', '进食—缓解—疼痛', '持续剧痛不缓解', '夜间痛绝对不出现'],
+        answer: 1,
+        keyPoint: '胃溃疡与十二指肠溃疡鉴别',
+        mnemonic: '胃溃疡餐后痛，十二指肠空腹夜间痛（痛-进食-缓）',
+        explanation: '【依据：临床执业大纲】十二指肠溃疡表现为饥饿痛、空腹痛及夜间痛，进食或服制酸药后缓解，即“疼痛—进食—缓解”。'
+      },
+      {
+        id: 'CL12', category: '临床', subject: '消化系统', type: 'A3',
+        syllabusTag: '核心高频', isNew2026: false,
+        stem: '【病例】男，52岁，乙肝肝硬化史8年。饮酒后突发呕鲜血600ml，BP 85/55mmHg，脾肋下4cm，移动性浊音(+)。在扩容抗休克同时，首选的降低门静脉压止血药物是',
+        options: ['奥美拉唑', '生长抑素或特利加压素', '去甲肾上腺素口服', '氨甲环酸', '维生素K1'],
+        answer: 1,
+        keyPoint: '食管胃底静脉曲张破裂药物止血首选',
+        mnemonic: '曲张出血降门压，生长抑素特利加',
+        explanation: '【依据：临床执业大纲】肝硬化门脉高压致食管胃底静脉曲张破裂出血，首选血管活性药物（生长抑素/奥曲肽或特利加压素）收缩内脏血管、降低门静脉压。'
+      },
+      {
+        id: 'CL13', category: '临床', subject: '泌尿系统', type: 'A1',
+        syllabusTag: '核心高频', isNew2026: false,
+        stem: '诊断肾病综合征（NS）的两项必备条件是',
+        options: ['大量蛋白尿和水肿', '低蛋白血症和高脂血症', '大量蛋白尿（>3.5g/d）和低蛋白血症（<30g/L）', '水肿和高脂血症', '镜下血尿和高血压'],
+        answer: 2,
+        keyPoint: '肾病综合征诊断必备标准',
+        mnemonic: '三高一低肾病综，蛋白>3.5、白蛋白<30是必备',
+        explanation: '【依据：临床执业大纲】肾病综合征表现为“三高一低”，其中大量蛋白尿（>3.5g/d）与低白蛋白血症（<30g/L）为诊断必备条件。'
+      },
+      {
+        id: 'CL14', category: '临床', subject: '血液系统', type: 'A2',
+        syllabusTag: '核心高频', isNew2026: false,
+        stem: '女，29岁，月经过多3年，乏力头晕。血常规：Hb 78g/L，MCV 72fl，MCH 24pg，MCHC 290g/L，血清铁蛋白 8μg/L。最可能的诊断是',
+        options: ['巨幼细胞贫血', '缺铁性贫血', '再生障碍性贫血', '溶血性贫血', '海洋性贫血'],
+        answer: 1,
+        keyPoint: '缺铁性贫血的血象与铁代谢特征',
+        mnemonic: '小细胞低色素 + 铁蛋白降低 = 缺铁性贫血',
+        explanation: '【依据：临床执业大纲】育龄女性月经过多，呈现小细胞低色素性贫血（MCV<80fl，MCH<27pg，MCHC<320g/L），且血清铁蛋白<12μg/L（反映贮存铁减少最敏感指标），确诊缺铁性贫血。'
+      },
+      {
+        id: 'CL15', category: '临床', subject: '内分泌系统', type: 'A2',
+        syllabusTag: '核心高频', isNew2026: false,
+        stem: '女，31岁，怕热多汗、心悸手抖、消瘦3个月。查体：双眼轻度突出，甲状腺Ⅱ度弥漫肿大伴血管杂音。实验室：TSH极低，FT3、FT4升高。最可能的诊断是',
+        options: ['亚急性甲状腺炎', 'Graves病', '桥本甲状腺炎', '单纯性甲状腺肿', '甲状腺癌'],
+        answer: 1,
+        keyPoint: 'Graves病典型三联征',
+        mnemonic: '高代谢 + 突眼 + 甲状腺弥漫肿大闻杂音 = Graves病',
+        explanation: '【依据：临床执业大纲】高代谢症候群 + 弥漫性甲状腺肿伴血管杂音 + 突眼 + TSH降低/FT3、FT4升高，为Graves病（毒性弥漫性甲状腺肿）典型表现。'
+      },
+      {
+        id: 'CL16', category: '临床', subject: '妇产科学', type: 'A1',
+        syllabusTag: '核心高频', isNew2026: false,
+        stem: '输卵管妊娠（异位妊娠）最常见的着床部位是',
+        options: ['输卵管间质部', '输卵管峡部', '输卵管壶腹部', '输卵管伞部', '卵巢'],
+        answer: 2,
+        keyPoint: '异位妊娠好发部位',
+        mnemonic: '宫外孕最爱壶腹部，最险间质部，破裂最早在峡部',
+        explanation: '【依据：临床执业大纲】异位妊娠95%位于输卵管，其中壶腹部最常见（约78%），其次为峡部。'
+      },
+      {
+        id: 'CL17', category: '临床', subject: '妇产科学', type: 'A2',
+        syllabusTag: '核心高频', isNew2026: false,
+        stem: '女，27岁，停经49天，突发右下腹撕裂样剧痛伴晕厥。BP 80/50mmHg，右下腹压痛反跳痛，宫颈举痛明显，后穹窿饱满。最简单可靠的急诊诊断方法是',
+        options: ['诊断性刮宫', '阴道后穹窿穿刺', '宫腔镜检查', '盆腔CT', 'MRI检查'],
+        answer: 1,
+        keyPoint: '异位妊娠破裂与后穹窿穿刺',
+        mnemonic: '停经腹痛休克现，宫颈举痛后穹穿刺不凝血',
+        explanation: '【依据：临床执业大纲】怀疑异位妊娠破裂致腹腔内出血时，阴道后穹窿穿刺抽出暗红色不凝血是最简单、迅速、可靠的诊断方法。'
+      },
+      {
+        id: 'CL18', category: '临床', subject: '儿科学', type: 'A1',
+        syllabusTag: '核心高频', isNew2026: false,
+        stem: '维生素D缺乏性佝偻病激期，3~6个月婴儿最早出现的骨骼体征是',
+        options: ['方颅', '肋骨串珠', '颅骨软化（乒乓头）', '手镯征、脚镯征', 'O形腿或X形腿'],
+        answer: 2,
+        keyPoint: '佝偻病不同月龄骨骼改变',
+        mnemonic: '三六乒乓七八方，一岁串珠手脚镯，会走O和X',
+        explanation: '【依据：临床执业大纲】佝偻病激期3~6个月最早出现颅骨软化（乒乓头）；7~8个月出现方颅；1岁左右出现串珠肋、鸡胸、手脚镯征。'
+      },
+      {
+        id: 'CL19', category: '临床', subject: '儿科学', type: 'A2',
+        syllabusTag: '核心高频', isNew2026: false,
+        stem: '男婴，9个月，突发高热39.6℃持续3天，精神尚可。第4天体温骤降至正常，同时躯干出现玫瑰色斑丘疹，压之褪色。最可能的诊断是',
+        options: ['麻疹', '风疹', '幼儿急疹', '猩红热', '水痘'],
+        answer: 2,
+        keyPoint: '小儿出疹性疾病鉴别',
+        mnemonic: '热退疹出幼儿急，热盛疹出是麻疹',
+        explanation: '【依据：临床执业大纲】人类疱疹病毒6型引起的幼儿急疹典型特点为高热3~5天，热退疹出，皮疹以躯干为主，消退后无脱屑及色素沉着。'
+      },
+      {
+        id: 'CL20', category: '临床', subject: '外科学', type: 'A2',
+        syllabusTag: '核心高频', isNew2026: false,
+        stem: '男，25岁，转移性右下腹痛14小时，伴低热、恶心。查体：麦氏点固定压痛、反跳痛、肌紧张，结肠充气试验(+)。最可能的诊断是',
+        options: ['急性胆囊炎', '急性阑尾炎', '右侧输尿管结石', '消化性溃疡穿孔', '急性胰腺炎'],
+        answer: 1,
+        keyPoint: '急性阑尾炎典型临床表现',
+        mnemonic: '转移性右下腹痛 + 麦氏点压痛反跳痛 = 急性阑尾炎',
+        explanation: '【依据：临床执业大纲】转移性右下腹痛伴麦氏点固定压痛、腹膜刺激征及结肠充气试验（Rovsing征）阳性，为急性阑尾炎典型表现。'
+      },
+      {
+        id: 'CL21', category: '临床', subject: '外科学', type: 'A1',
+        syllabusTag: '核心高频', isNew2026: false,
+        stem: '成年人按中国新九分法计算烧伤面积，双上肢全部烧伤约占体表面积的',
+        options: ['9%', '18%', '27%', '36%', '46%'],
+        answer: 1,
+        keyPoint: '烧伤面积中国新九分法',
+        mnemonic: '三三三头面颈，五六七双上肢（共18%），十三、十三、一躯干，五七十三二十一双下肢',
+        explanation: '【依据：临床执业大纲】中国新九分法：头颈9%，双上肢18%（双手5%、双前臂6%、双上臂7%），躯干27%，双下肢46%。'
+      },
+      {
+        id: 'CL22', category: '临床', subject: '基础医学', type: 'B1',
+        syllabusTag: '核心高频', isNew2026: false,
+        stem: '【配伍】神经细胞动作电位去极相（上升支）形成的主要离子基础是',
+        options: ['K+外流', 'Na+内流', 'Ca2+内流', 'Cl-内流', 'K+内流'],
+        answer: 1,
+        keyPoint: '动作电位去极相离子机制',
+        mnemonic: '静息钾外流，去极钠内流，复极钾外流',
+        explanation: '【依据：临床执业大纲】达到阈电位时电压门控Na+通道大量开放，Na+快速内流形成动作电位上升支（去极相）。'
+      },
+
+      // ==================== 二、中医类别（16题） ====================
+      // --- 2025/2026 中医新大纲《中医经典》新增强化 5 题 ---
+      {
+        id: 'TC01', category: '中医', subject: '中医经典·黄帝内经', type: 'A1',
+        syllabusTag: '2025/26中医经典', isNew2026: true,
+        stem: '《素问·阴阳应象大论》指出“阴胜则阳病，阳胜则阴病”，并提出“阳胜则热，阴胜则寒”，其后紧接的原文是',
+        options: ['重寒则热，重热则寒', '寒极生热，热极生寒', '阴虚则热，阳虚则寒', '热伤气，寒伤形', '壮火食气，少火生气'],
+        answer: 0,
+        keyPoint: '《素问·阴阳应象大论》阴阳转化原文',
+        mnemonic: '阳胜则热，阴胜则寒，重寒则热，重热则寒',
+        explanation: '【依据：2025/2026中医新大纲·第一单元《中医经典》（30分）】《素问·阴阳应象大论》原文：“阳胜则热，阴胜则寒。重寒则热，重热则寒。”阐述了物极必反的阴阳转化规律。'
+      },
+      {
+        id: 'TC02', category: '中医', subject: '中医经典·伤寒论', type: 'A2',
+        syllabusTag: '2025/26中医经典', isNew2026: true,
+        stem: '《伤寒论》第12条：“太阳中风，阳浮而阴弱，阳浮者，热自发；阴弱者，汗自出。啬啬恶寒，淅淅恶风，翕翕发热，鼻鸣干呕者”，治疗应首选的方剂是',
+        options: ['麻黄汤', '桂枝汤', '大青龙汤', '小青龙汤', '葛根汤'],
+        answer: 1,
+        keyPoint: '《伤寒论》太阳中风证与桂枝汤',
+        mnemonic: '太阳中风汗自出，恶风发热脉浮缓——桂枝汤主之',
+        explanation: '【依据：2025/2026中医新大纲·《中医经典》】《伤寒论》第12条论述太阳中风证（营卫不和、卫强营弱），以汗自出、恶风、脉浮缓为特征，桂枝汤主之，调和营卫、解肌发表。'
+      },
+      {
+        id: 'TC03', category: '中医', subject: '中医经典·伤寒论', type: 'A1',
+        syllabusTag: '2025/26中医经典', isNew2026: true,
+        stem: '《伤寒论》中，少阳病提纲证“口苦、咽干、目眩”，以及“往来寒热，胸胁苦满，嘿嘿不欲饮食，心烦喜呕”的主治代表方是',
+        options: ['大柴胡汤', '小柴胡汤', '四逆散', '柴胡桂枝干姜汤', '半夏泻心汤'],
+        answer: 1,
+        keyPoint: '《伤寒论》少阳病提纲与小柴胡汤四大主症',
+        mnemonic: '往来寒热胸胁满，嘿嘿不欲心烦呕——小柴胡汤和解少阳',
+        explanation: '【依据：2025/2026中医新大纲·《中医经典》】《伤寒论》第96条明确少阳病枢机不利，见往来寒热、胸胁苦满、嘿嘿不欲饮食、心烦喜呕，首选小柴胡汤和解少阳。'
+      },
+      {
+        id: 'TC04', category: '中医', subject: '中医经典·金匮要略', type: 'A1',
+        syllabusTag: '2025/26中医经典', isNew2026: true,
+        stem: '《金匮要略·脏腑经络先后病脉证》提出“见肝之病，知肝传脾，当先实脾”，这体现了中医治未病的哪项核心原则',
+        options: ['未病先防', '既病防变', '瘥后防复', '急则治标', '因时制宜'],
+        answer: 1,
+        keyPoint: '《金匮要略》既病防变与五行传变',
+        mnemonic: '见肝之病，知肝传脾，当先实脾——既病防变',
+        explanation: '【依据：2025/2026中医新大纲·《中医经典》】肝病易木乘土而传脾，先安未受邪之地（实脾），是《金匮要略》“既病防变”的典范。'
+      },
+      {
+        id: 'TC05', category: '中医', subject: '中医经典·温病学', type: 'A2',
+        syllabusTag: '2025/26中医经典', isNew2026: true,
+        stem: '叶天士《温热论》提出卫气营血辨证纲领，指出“在卫汗之可也，到气才可清气，入营犹可透热转气，入血就恐耗血动血，直须……”',
+        options: ['辛凉解表', '凉血散血', '清热解毒', '滋阴潜阳', '回阳救逆'],
+        answer: 1,
+        keyPoint: '叶天士《温热论》卫气营血治法纲领',
+        mnemonic: '卫汗气清营透转，入血直须凉血散血',
+        explanation: '【依据：2025/2026中医新大纲·《中医经典》】《温热论》第8条原文：“入血就恐耗血动血，直须凉血散血，如生地、丹皮、阿胶、赤芍等物。”代表方为犀角地黄汤。'
+      },
+      // --- 中医基础、中诊、中药、方剂、中内、针灸 11 题 ---
+      {
+        id: 'TC06', category: '中医', subject: '中医基础理论', type: 'A1',
+        syllabusTag: '核心高频', isNew2026: false,
+        stem: '被称为“先天之本”，主藏精、主水、主纳气的脏腑是',
+        options: ['心', '肝', '脾', '肺', '肾'],
+        answer: 4,
+        keyPoint: '肾的生理功能与别称',
+        mnemonic: '肾先天、脾后天；肾藏精主水又纳气',
+        explanation: '【依据：中医执业大纲】肾藏先天之精，为生命之本原，称“先天之本”，主藏精、主水、主纳气。'
+      },
+      {
+        id: 'TC07', category: '中医', subject: '中医诊断学', type: 'A1',
+        syllabusTag: '核心高频', isNew2026: false,
+        stem: '脉象特征为“浮大中空，如按葱管”，主失血、伤阴的是',
+        options: ['浮脉', '洪脉', '芤脉', '革脉', '散脉'],
+        answer: 2,
+        keyPoint: '芤脉脉象与主病',
+        mnemonic: '芤如葱管主失血，革如鼓皮精血亏',
+        explanation: '【依据：中医执业大纲】芤脉浮大中空如按葱管，多见于突然大失血或伤阴；革脉如按鼓皮，主亡血、失精、半产、漏下。'
+      },
+      {
+        id: 'TC08', category: '中医', subject: '中医诊断学', type: 'A2',
+        syllabusTag: '核心高频', isNew2026: false,
+        stem: '患者黎明前脐腹作痛，肠鸣即泻，泻后则安，伴畏寒肢冷、腰膝酸软，舌淡苔白，脉沉细无力。其证候是',
+        options: ['脾阳虚证', '肾阳虚证', '脾肾阳虚证', '肝郁脾虚证', '寒湿困脾证'],
+        answer: 2,
+        keyPoint: '五更泄与脾肾阳虚证',
+        mnemonic: '五更黎明泻，脾肾阳虚证，四神丸最灵',
+        explanation: '【依据：中医执业大纲】五更泄（鸡鸣泄）兼腰膝酸软、畏寒肢冷，为肾阳虚衰不能温煦脾土之脾肾阳虚证。'
+      },
+      {
+        id: 'TC09', category: '中医', subject: '中药学', type: 'A1',
+        syllabusTag: '核心高频', isNew2026: false,
+        stem: '既能发汗解表，又能宣肺平喘、利水消肿的药物是',
+        options: ['桂枝', '麻黄', '紫苏', '香薷', '荆芥'],
+        answer: 1,
+        keyPoint: '麻黄功效',
+        mnemonic: '麻黄发汗平喘利水，桂枝发汗温经助阳',
+        explanation: '【依据：中医执业大纲】麻黄为发汗解表第一要药，功效发汗解表、宣肺平喘、利水消肿。'
+      },
+      {
+        id: 'TC10', category: '中医', subject: '中药学', type: 'A1',
+        syllabusTag: '核心高频', isNew2026: false,
+        stem: '根据中药“十八反”，下列药物中与甘草相反的是',
+        options: ['人参', '细辛', '海藻', '半夏', '白芍'],
+        answer: 2,
+        keyPoint: '中药配伍禁忌十八反',
+        mnemonic: '藻戟遂芫俱战草（海藻、大戟、甘遂、芫花反甘草）',
+        explanation: '【依据：中医执业大纲】十八反：半蒌贝蔹及攻乌，藻戟遂芫俱战草，诸参辛芍叛藜芦。'
+      },
+      {
+        id: 'TC11', category: '中医', subject: '方剂学', type: 'A1',
+        syllabusTag: '核心高频', isNew2026: false,
+        stem: '补中益气汤的功用是',
+        options: ['补中益气，升阳举陷', '益气补血，健脾养心', '益气健脾，渗湿止泻', '滋阴补肾', '温补肾阳'],
+        answer: 0,
+        keyPoint: '补中益气汤功用',
+        mnemonic: '补中益气芪术陈，升柴参草当归身，升阳举陷治脱垂',
+        explanation: '【依据：中医执业大纲】补中益气汤重用黄芪配柴胡、升麻，功用补中益气、升阳举陷，主治脾虚气陷及气虚发热证。'
+      },
+      {
+        id: 'TC12', category: '中医', subject: '方剂学', type: 'B1',
+        syllabusTag: '核心高频', isNew2026: false,
+        stem: '【配伍】主治心脾气血两虚证（心悸失眠）及脾不统血证（便血崩漏）的代表方是',
+        options: ['补中益气汤', '归脾汤', '参苓白术散', '四物汤', '六味地黄丸'],
+        answer: 1,
+        keyPoint: '归脾汤功用与主治',
+        mnemonic: '归脾益气又补血，健脾养心统血液',
+        explanation: '【依据：中医执业大纲】归脾汤益气补血、健脾养心，主治心脾两虚与脾不统血证。'
+      },
+      {
+        id: 'TC13', category: '中医', subject: '中医内科学', type: 'A2',
+        syllabusTag: '核心高频', isNew2026: false,
+        stem: '患者咳嗽反复，痰多黏腻色白，晨起尤甚，胸闷脘痞，苔白腻，脉濡滑。治疗首选方剂是',
+        options: ['桑菊饮', '三拗汤合止嗽散', '二陈平胃散合三子养亲汤', '清金化痰汤', '沙参麦冬汤'],
+        answer: 2,
+        keyPoint: '咳嗽痰湿蕴肺证选方',
+        mnemonic: '痰湿白腻二陈平胃三子亲，痰热黄稠清金化痰汤',
+        explanation: '【依据：中医执业大纲】痰湿蕴肺咳嗽治以燥湿化痰、理气止咳，首选二陈平胃散合三子养亲汤。'
+      },
+      {
+        id: 'TC14', category: '中医', subject: '中医内科学', type: 'A2',
+        syllabusTag: '核心高频', isNew2026: false,
+        stem: '患者胃痛暴作，恶寒喜暖，得温痛减，口淡不渴，苔薄白，脉弦紧。其辨证及首选方剂是',
+        options: ['寒邪客胃证，香苏散合良附丸', '饮食伤胃证，保和丸', '肝气犯胃证，柴胡疏肝散', '湿热中阻证，清中汤', '脾胃虚寒证，黄芪建中汤'],
+        answer: 0,
+        keyPoint: '胃痛寒邪客胃证选方',
+        mnemonic: '寒邪客胃暴作痛，得温痛减良附香苏',
+        explanation: '【依据：中医执业大纲】寒邪客胃证表现胃痛暴作、恶寒喜暖、得温痛减，治以温胃散寒、行气止痛，方选香苏散合良附丸。'
+      },
+      {
+        id: 'TC15', category: '中医', subject: '针灸学', type: 'A1',
+        syllabusTag: '核心高频', isNew2026: false,
+        stem: '根据“四总穴歌”，治疗头项强痛应首选的腧穴是',
+        options: ['足三里', '委中', '列缺', '合谷', '内关'],
+        answer: 2,
+        keyPoint: '四总穴歌',
+        mnemonic: '肚腹三里留，腰背委中求，头项寻列缺，面口合谷收',
+        explanation: '【依据：中医执业大纲】列缺为肺经络穴、八脉交会穴通任脉，善治头项强痛。'
+      },
+      {
+        id: 'TC16', category: '中医', subject: '针灸学', type: 'A1',
+        syllabusTag: '核心高频', isNew2026: false,
+        stem: '位于前臂前区，腕掌侧远端横纹上2寸，掌长肌腱与桡侧腕屈肌腱之间的腧穴是',
+        options: ['神门', '内关', '外关', '大陵', '间使'],
+        answer: 1,
+        keyPoint: '内关穴定位',
+        mnemonic: '内关腕上二寸两筋间，心痛胃痛呕吐必选',
+        explanation: '【依据：中医执业大纲】内关穴归手厥阴心包经，腕横纹上2寸两筋间，善治心系、胃系病证。'
+      },
+
+      // ==================== 三、公共卫生与医学人文（2026新规，12题） ====================
+      {
+        id: 'PH01', category: '公卫人文', subject: '卫生法规·2025新传染病法', type: 'A1',
+        syllabusTag: '2026人文新规', isNew2026: true,
+        stem: '根据2025年9月1日起施行的《中华人民共和国传染病防治法（2025年修订）》，我国法定管理的传染病总数及分类为',
+        options: ['39种（甲类2种、乙类26种、丙类11种）', '40种（甲类2种、乙类27种、丙类11种）', '41种（甲类2种、乙类28种、丙类11种）', '42种（甲类3种、乙类28种、丙类11种）', '38种（甲类2种、乙类25种、丙类11种）'],
+        answer: 1,
+        keyPoint: '2025新传染病防治法：法定40种及突发原因不明传染病',
+        mnemonic: '2025新法记40：甲2（鼠霍）乙27丙11，外加突发原因不明',
+        explanation: '【依据：2025年9月1日施行《传染病防治法（2025修订）》及2026医学人文新大纲】新法明确法定传染病共40种：甲类2种（鼠疫、霍乱）、乙类27种、丙类11种，并明确规定“突发原因不明的传染病”纳入管理范畴。'
+      },
+      {
+        id: 'PH02', category: '公卫人文', subject: '卫生法规·2025新传染病法', type: 'A1',
+        syllabusTag: '2026人文新规', isNew2026: true,
+        stem: '2025年修订版《传染病防治法》对法定传染病目录作了重要调整，下列关于新增与合并病种的描述，正确的是',
+        options: ['新型冠状病毒感染纳入甲类，猴痘纳入丙类', '新型冠状病毒感染、猴痘纳入乙类，手足口病纳入丙类', '人感染高致病性禽流感与H7N9仍分别单列为乙类', '手足口病升级为乙类传染病', '鼠疫调整为乙类传染病'],
+        answer: 1,
+        keyPoint: '2025新法目录调整：新冠/猴痘(乙)、手足口(丙)、合并新亚型流感',
+        mnemonic: '新冠猴痘入乙类，手足口正式入丙类，禽流感合称新亚型',
+        explanation: '【依据：2025修订版《传染病防治法》】新法将新型冠状病毒感染、猴痘正式写入乙类传染病，将手足口病正式写入丙类传染病，并将原“人感染高致病性禽流感”与“人感染H7N9禽流感”合并为“人感染新亚型流感”（乙类）。'
+      },
+      {
+        id: 'PH03', category: '公卫人文', subject: '卫生法规·2025新传染病法', type: 'A1',
+        syllabusTag: '2026人文新规', isNew2026: true,
+        stem: '【极易错新规】根据2025年修订版《传染病防治法》，对乙类传染病中依法直接采取甲类传染病预防、控制措施（“乙类甲管”）的法定病种仅保留',
+        options: ['传染性非典型肺炎、炭疽中的肺炭疽、人感染高致病性禽流感', '传染性非典型肺炎、炭疽中的肺炭疽', '新型冠状病毒感染、传染性非典型肺炎、肺炭疽', '传染性非典型肺炎、猴痘、肺炭疽', '人感染新亚型流感、肺炭疽'],
+        answer: 1,
+        keyPoint: '2025新法“乙类甲管”删去人感染高致病性禽流感',
+        mnemonic: '新法乙类甲管只剩俩：非典（SARS）和肺炭疽，禽流感已删！',
+        explanation: '【依据：2025修订版《传染病防治法》第4条】2025新法删去了原法中“人感染高致病性禽流感”直接实行乙类甲管的规定，目前法定直接“乙类甲管”的病种仅保留：传染性非典型肺炎和炭疽中的肺炭疽。'
+      },
+      {
+        id: 'PH04', category: '公卫人文', subject: '卫生法规·2025新传染病法', type: 'A2',
+        syllabusTag: '2026人文新规', isNew2026: true,
+        stem: '某医院发热门诊医师发现1例高度疑似突发原因不明传染病病例，按规定及时向疾控机构报告。后经实验室复核排除了传染病。根据2025年修订版《传染病防治法》，对该医师应当',
+        options: ['给予警告处分', '暂停执业活动3个月', '不予追究法律责任（依法免责）', '扣除年度绩效并通报批评', '责令其向患者公开道歉并赔偿'],
+        answer: 2,
+        keyPoint: '2025新法确立传染病疫情报告免责机制',
+        mnemonic: '依法及时报疫情，经查排除予免责',
+        explanation: '【依据：2025修订版《传染病防治法》】新法明确建立报告激励与免责机制：单位和个人依法报告传染病疫情，经调查排除的，不予追究法律责任，以鼓励早发现、早报告。'
+      },
+      {
+        id: 'PH05', category: '公卫人文', subject: '卫生法规·医师法', type: 'A1',
+        syllabusTag: '2026人文新规', isNew2026: true,
+        stem: '根据《中华人民共和国医师法》，关于执业助理医师执业规则的说法，正确的是',
+        options: ['可在任何医疗机构独立开展全科诊疗活动', '应当在执业医师的指导下，在医疗卫生机构中按照其执业类别执业', '不得在乡镇卫生院或村卫生室独立执业', '经医院院长口头同意即可独立开具麻醉药品处方', '取得资格后满1年自动升级为执业医师'],
+        answer: 1,
+        keyPoint: '《医师法》执业助理医师执业规定',
+        mnemonic: '助理医师须在执业医师指导下执业；乡/村卫生室可根据情况独立执业',
+        explanation: '【依据：《中华人民共和国医师法》及2026人文大纲】执业助理医师应当在执业医师指导下执业；但在乡、民族乡、镇的医疗卫生机构和村卫生室工作的执业助理医师，可以根据医疗卫生服务情况和本人实践经验，独立从事一般的执业活动。'
+      },
+      {
+        id: 'PH06', category: '公卫人文', subject: '卫生法规·民法典', type: 'A1',
+        syllabusTag: '2026人文新规', isNew2026: true,
+        stem: '根据《民法典》侵权责任编，患者在诊疗活动中受到损害，下列情形中直接推定医疗机构有过错的是',
+        options: ['限于当时的医疗水平难以诊疗', '患者或者其近亲属不配合医疗机构进行符合诊疗规范的诊疗', '隐匿或者拒绝提供与纠纷有关的病历资料', '在抢救生命垂危的患者等紧急情况下已经尽到合理诊疗义务', '患者自身基础疾病自然进展导致死亡'],
+        answer: 2,
+        keyPoint: '《民法典》医疗损害责任推定过错三情形',
+        mnemonic: '违法违规、隐匿拒交病历、遗失伪造篡改销毁病历——推定有过错',
+        explanation: '【依据：《民法典》第1222条】医疗机构推定过错的三种法定情形：①违反法律、行政法规、规章及其他有关诊疗规范的规定；②隐匿或者拒绝提供与纠纷有关的病历资料；③遗失、伪造、篡改或者违法销毁病历资料。'
+      },
+      {
+        id: 'PH07', category: '公卫人文', subject: '医学伦理学', type: 'A1',
+        syllabusTag: '核心高频', isNew2026: false,
+        stem: '医学伦理学最核心的四项基本原则是',
+        options: ['尊重、不伤害、有利、公正', '保密、真诚、节约、效率', '自主、慈善、互助、平等', '知情、同意、审慎、严谨', '预防、治疗、康复、保健'],
+        answer: 0,
+        keyPoint: '医学伦理四项基本原则',
+        mnemonic: '尊（尊重）不（不伤害）有（有利）公（公正）',
+        explanation: '【依据：2026医学人文大纲】医学伦理基本原则为尊重原则（含自主权、知情同意、保密）、不伤害原则、有利原则和公正原则。'
+      },
+      {
+        id: 'PH08', category: '公卫人文', subject: '医学心理学', type: 'A2',
+        syllabusTag: '核心高频', isNew2026: false,
+        stem: '某肿瘤患者得知确诊晚期肺癌后，坚称“医院一定把化验单弄错了，我身体好得很”。该患者此时使用的心理防御机制是',
+        options: ['压抑', '否认', '投射', '合理化', '升华'],
+        answer: 1,
+        keyPoint: '常见心理防御机制鉴别',
+        mnemonic: '拒绝承认客观事实——否认；找借口——合理化；推给别人——投射',
+        explanation: '【依据：2026医学人文大纲】否认是指潜意识拒绝承认已经发生的痛苦现实，是重症患者得知坏消息时最常见的早期防御机制。'
+      },
+      {
+        id: 'PH09', category: '公卫人文', subject: '流行病学', type: 'A1',
+        syllabusTag: '核心高频', isNew2026: false,
+        stem: '在流行病学分析性研究中，由“果”追“因”、适用于罕见病研究且计算比值比（OR）的研究方法是',
+        options: ['现况研究', '病例对照研究', '队列研究', '随机对照试验（RCT）', '生态学研究'],
+        answer: 1,
+        keyPoint: '病例对照研究与队列研究鉴别',
+        mnemonic: '病例对照由果追因算OR，队列研究由因追果算RR',
+        explanation: '【依据：公共卫生执业大纲】病例对照研究由果（患病与否）及因（既往暴露史），省时省力，特别适合罕见病，关联强度指标为OR；队列研究由因及果，计算RR。'
+      },
+      {
+        id: 'PH10', category: '公卫人文', subject: '医学统计学', type: 'A1',
+        syllabusTag: '核心高频', isNew2026: false,
+        stem: '比较两组独立样本的定性资料（如两种疗法有效率）的差异有无统计学意义，最常用的假设检验方法是',
+        options: ['成组t检验', '配对t检验', '卡方检验（χ²检验）', '单因素方差分析（ANOVA）', '直线相关分析'],
+        answer: 2,
+        keyPoint: '常用统计学检验方法选择',
+        mnemonic: '两均数用t，多均数用F（方差），率/构成比用卡方',
+        explanation: '【依据：公共卫生执业大纲】比较率或构成比等分类（计数）资料的差异，首选卡方检验（χ²检验）。'
+      },
+      {
+        id: 'PH11', category: '公卫人文', subject: '预防医学', type: 'A1',
+        syllabusTag: '核心高频', isNew2026: false,
+        stem: '对适龄人群开展宫颈癌HPV疫苗接种，以及控烟、合理膳食指导，在疾病三级预防策略中属于',
+        options: ['第一级预防（病因预防）', '第二级预防（三早预防）', '第三级预防（临床预防）', '康复预防', '哨点监测'],
+        answer: 0,
+        keyPoint: '疾病三级预防策略',
+        mnemonic: '一级病因（疫苗控烟），二级三早（筛查），三级防残康复',
+        explanation: '【依据：公共卫生执业大纲】第一级预防又称病因预防，是在疾病尚未发生时针对致病因素采取的措施（如预防接种、健康教育、控烟）。'
+      },
+      {
+        id: 'PH12', category: '公卫人文', subject: '医患沟通', type: 'A2',
+        syllabusTag: '核心高频', isNew2026: false,
+        stem: '医师在门诊接诊一位情绪焦虑的患者时，下列最有助于建立良好医患信任关系的沟通技巧是',
+        options: ['频繁打断患者陈述以节省时间', '全程低头看电脑写病历不进行眼神交流', '先用开放式问题引导倾听，并给予共情回应', '使用大量晦涩专业术语展示权威', '直接批评患者过于紧张'],
+        answer: 2,
+        keyPoint: '医患沟通核心技巧',
+        mnemonic: '先开放后封闭，多倾听善共情，通俗解释重反馈',
+        explanation: '【依据：2026医学人文大纲】良好的医患沟通应以开放式问题开场，保持专注倾听与眼神交流，对患者情绪给予共情回应，再用通俗语言解释病情。'
+      },
+
+      // ==================== 四、口腔类别（10题） ====================
+      {
+        id: 'DN01', category: '口腔', subject: '牙体牙髓病学', type: 'A1',
+        syllabusTag: '核心高频', isNew2026: false,
+        stem: '急性牙髓炎最典型的临床疼痛特点不包括',
+        options: ['自发性阵发性剧痛', '夜间痛加重', '冷热温度刺激使疼痛加重', '疼痛放散不能自行定位', '咬合痛明显且能准确指出患牙'],
+        answer: 4,
+        keyPoint: '急性牙髓炎与根尖周炎疼痛鉴别',
+        mnemonic: '牙髓炎自阵夜温不定点，根尖炎浮出咬痛准定位',
+        explanation: '【依据：口腔执业大纲】咬合痛明显且能准确指出患牙是急性根尖周炎的典型表现；急性牙髓炎为自发阵发痛、夜间痛、温度刺激痛、不能定位。'
+      },
+      {
+        id: 'DN02', category: '口腔', subject: '牙体牙髓病学', type: 'A2',
+        syllabusTag: '核心高频', isNew2026: false,
+        stem: '女，34岁，右下后牙持续跳痛2天，自觉患牙伸长不敢咬合。查：右下6深龋穿髓，探(-)，冷热诊无反应，叩痛(+++)，松动Ⅰ度。最可能的诊断是',
+        options: ['急性浆液性牙髓炎', '急性化脓性牙髓炎', '急性根尖周炎', '慢性牙髓炎', '牙周脓肿'],
+        answer: 2,
+        keyPoint: '急性根尖周炎诊断',
+        mnemonic: '牙髓无反应 + 叩痛(+++) + 伸长不敢咬 = 急性根尖周炎',
+        explanation: '【依据：口腔执业大纲】牙髓坏死（冷热诊无反应）、叩痛剧烈(+++)、患牙浮出伸长感、定位明确，确诊急性根尖周炎。'
+      },
+      {
+        id: 'DN03', category: '口腔', subject: '牙周病学', type: 'A1',
+        syllabusTag: '核心高频', isNew2026: false,
+        stem: '慢性牙周炎与慢性龈炎最根本的鉴别点是',
+        options: ['牙龈红肿出血', '牙石堆积量', '有无附着丧失（AL）和牙槽骨吸收', '口臭程度', '患者年龄'],
+        answer: 2,
+        keyPoint: '牙龈炎与牙周炎本质区别',
+        mnemonic: '龈炎只红肿，周炎有丧失（附着丧失+骨吸收）',
+        explanation: '【依据：口腔执业大纲】有无附着丧失（真性牙周袋）及X线片牙槽骨吸收，是区分牙周炎与牙龈炎的最根本标志。'
+      },
+      {
+        id: 'DN04', category: '口腔', subject: '牙周病学', type: 'A1',
+        syllabusTag: '核心高频', isNew2026: false,
+        stem: '妊娠期龈炎最重要的优势致病菌是',
+        options: ['伴放线聚集杆菌', '牙龈卟啉单胞菌', '中间普氏菌', '具核梭杆菌', '变异链球菌'],
+        answer: 2,
+        keyPoint: '牙周病优势致病菌',
+        mnemonic: '妊娠中间普，侵袭伴放线，慢性牙龈卟啉单胞菌',
+        explanation: '【依据：口腔执业大纲】中间普氏菌可利用妊娠期升高的雌孕激素作为生长营养，成为妊娠期龈炎优势致病菌。'
+      },
+      {
+        id: 'DN05', category: '口腔', subject: '口腔颌面外科学', type: 'A1',
+        syllabusTag: '核心高频', isNew2026: false,
+        stem: '下颌阻生智齿拔除术后2~3天，拔牙创剧烈疼痛向耳颞部放射，检查见拔牙窝空虚、有腐败恶臭。最可能的诊断是',
+        options: ['正常术后反应', '干槽症', '颌骨骨髓炎', '邻牙牙髓炎', '术后继发出血'],
+        answer: 1,
+        keyPoint: '干槽症典型表现',
+        mnemonic: '拔牙两三天，剧痛放耳颞，窝空恶臭味——干槽症',
+        explanation: '【依据：口腔执业大纲】干槽症（局限性牙槽骨炎）多发于下颌阻生智齿拔除后2~3天，以剧烈放射痛、拔牙窝空虚、恶臭为特征。'
+      },
+      {
+        id: 'DN06', category: '口腔', subject: '口腔颌面外科学', type: 'A2',
+        syllabusTag: '核心高频', isNew2026: false,
+        stem: '男，25岁，拔除左下低位阻生智齿后出现左下唇及颏部麻木。术中最可能损伤的神经是',
+        options: ['舌神经', '颊神经', '下牙槽神经', '面神经下颌缘支', '耳颞神经'],
+        answer: 2,
+        keyPoint: '智齿拔除神经损伤并发症',
+        mnemonic: '下唇麻木伤下牙槽，舌前麻木伤舌神经',
+        explanation: '【依据：口腔执业大纲】下颌低位阻生智齿牙根邻近下颌管，易损伤下牙槽神经致同侧下唇及颏部麻木。'
+      },
+      {
+        id: 'DN07', category: '口腔', subject: '口腔修复学', type: 'A1',
+        syllabusTag: '核心高频', isNew2026: false,
+        stem: '在牙列缺损肯氏（Kennedy）分类法中，双侧游离端缺失属于',
+        options: ['肯氏第一类', '肯氏第二类', '肯氏第三类', '肯氏第四类', '肯氏第五类'],
+        answer: 0,
+        keyPoint: '牙列缺损肯氏分类',
+        mnemonic: '一双二单游离端，三非游离四跨前',
+        explanation: '【依据：口腔执业大纲】肯氏第一类为双侧游离端缺失；第二类为单侧游离端；第三类为单侧非游离端；第四类为前部跨中线缺失。'
+      },
+      {
+        id: 'DN08', category: '口腔', subject: '口腔修复学', type: 'A1',
+        syllabusTag: '核心高频', isNew2026: false,
+        stem: '上颌全口义齿基托后缘封闭最关键的解剖区域是',
+        options: ['切牙乳突', '腭小凹', '后堤区', '颊棚区', '磨牙后垫'],
+        answer: 2,
+        keyPoint: '全口义齿解剖标志与固位',
+        mnemonic: '上颌固位看后堤，下颌主承颊棚区，定位标志磨牙垫',
+        explanation: '【依据：口腔执业大纲】前后颤动线之间的后堤区有一定弹性，形成后堤可获得良好边缘封闭，显著增强上颌全口义齿固位。'
+      },
+      {
+        id: 'DN09', category: '口腔', subject: '口腔组织病理学', type: 'A1',
+        syllabusTag: '核心高频', isNew2026: false,
+        stem: '牙釉质龋早期病损在偏光显微镜下由深层向表层依次分为四层，其中位于最深层（最前沿）的是',
+        options: ['表层', '病损体部', '暗层', '透明层', '坏死崩解层'],
+        answer: 3,
+        keyPoint: '釉质龋四层病理结构',
+        mnemonic: '由深到浅：透明、暗、体、表（透明层在最前沿）',
+        explanation: '【依据：口腔执业大纲】早期釉质龋由深至浅分为：透明层（最前沿、脱矿最早）、暗层、病损体部（脱矿最重）、表层（相对完整）。'
+      },
+      {
+        id: 'DN10', category: '口腔', subject: '预防口腔医学', type: 'A1',
+        syllabusTag: '核心高频', isNew2026: false,
+        stem: '预防恒磨牙窝沟龋最有效、最常用的临床措施是',
+        options: ['全身口服氟片', '窝沟封闭术', '龈上洁治术', '根面平整术', '预防性拔除'],
+        answer: 1,
+        keyPoint: '窝沟封闭术预防窝沟龋',
+        mnemonic: '窝沟龋防靠封闭，平滑面龋靠用氟',
+        explanation: '【依据：口腔执业大纲】窝沟封闭术利用封闭剂隔绝点隙裂沟与口腔致龋环境，是预防恒磨牙窝沟龋最有效的方法。'
+      }
+    ];
+
+    /*************************************************************************
+     * 2. 状态管理、localStorage 持久化与 PWA 安装事件捕获
+     *************************************************************************/
+    const STORAGE_KEY = 'yikaotong_pro_2026_v2';
+    let deferredInstallPrompt = null;
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    function getTodayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    const defaultState = {
+      category: '临床',
+      levelIndex: 0, // 0: 执业(600分制), 1: 助理(300分制)
+      darkMode: false,
+      fontSize: 'md', // 'sm' | 'md' | 'lg'
+      dailyGoal: 20,
+      examDate: '2026-08-22',
+      autoNextOnCorrect: false,
+      autoRemoveWrong: true,
+      practiceMode: 'practice', // 'practice' | 'recite'
+      syllabusExpanded: false,
+      customQuestions: [],
+      history: {},   // { [qId]: { answered: number, correct: boolean, ts: number } }
+      wrongBook: {}, // { [qId]: { count: number, lastWrong: number } }
+      favorites: [],
+      doubts: [],
+      notes: {},
+      dailyLog: {},
+      streakDays: 1,
+      lastActiveDate: getTodayStr()
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return { ...structuredClone(defaultState), ...parsed };
+      } catch (e) {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('本地存储空间不足，部分数据可能未保存', 'error');
+      }
+    }
+
+    let currentView = 'home';
+    let quizSession = {
+      title: '',
+      questions: [],
+      index: 0,
+      isMock: false,
+      mockAnswers: {},
+      mockTimer: null,
+      mockRemainingSec: 0,
+      mockTotalSec: 0,
+      mockFinishedReport: null
+    };
+    let wrongTab = 'wrong';
+    let wrongFilterSubject = '全部';
+    let aiExplanationCache = {}; // { [qId]: string }
+
+    // 触摸滑动切题变量
+    let touchStartX = 0;
+    let touchStartY = 0;
+
+    /*************************************************************************
+     * 3. 通用工具函数
+     *************************************************************************/
+    function getAllQuestions() {
+      return [...BUILTIN_QUESTIONS, ...(state.customQuestions || [])];
+    }
+
+    function getCategoryQuestions(cat = state.category) {
+      return getAllQuestions().filter(q => q.category === cat);
+    }
+
+    function getNew2026Questions() {
+      return getAllQuestions().filter(q => q.isNew2026);
+    }
+
+    function recordDailyActivity() {
+      const today = getTodayStr();
+      if (!state.dailyLog[today]) {
+        const last = state.lastActiveDate;
+        if (last && last !== today) {
+          const diff = Math.round((new Date(today) - new Date(last)) / 86400000);
+          state.streakDays = diff === 1 ? (state.streakDays || 0) + 1 : 1;
+        } else if (!state.streakDays) {
+          state.streakDays = 1;
+        }
+        state.lastActiveDate = today;
+      }
+      state.dailyLog[today] = (state.dailyLog[today] || 0) + 1;
+    }
+
+    function getDaysToExam() {
+      const target = new Date(state.examDate || '2026-08-22');
+      const now = new Date(getTodayStr());
+      const diff = Math.ceil((target - now) / 86400000);
+      return diff > 0 ? diff : 0;
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(Math.max(0, sec) / 60);
+      const s = Math.max(0, sec) % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function applyTheme() {
+      document.body.setAttribute('data-category', state.category);
+      document.body.setAttribute('data-font', state.fontSize || 'md');
+      if (state.darkMode) {
+        document.documentElement.classList.add('dark');
+        document.getElementById('meta-theme-color')?.setAttribute('content', '#020617');
+      } else {
+        document.documentElement.classList.remove('dark');
+        const themeColors = { '临床': '#0284c7', '中医': '#0f766e', '口腔': '#0891b2', '公卫人文': '#059669' };
+        document.getElementById('meta-theme-color')?.setAttribute('content', themeColors[state.category] || '#0284c7');
+      }
+    }
+
+    function toggleDarkMode() {
+      state.darkMode = !state.darkMode;
+      applyTheme();
+      saveState();
+      render();
+      showToast(state.darkMode ? '已切换至护眼夜间模式' : '已切换至清爽日间模式');
+    }
+
+    function setFontSize(size) {
+      state.fontSize = size;
+      applyTheme();
+      saveState();
+      render();
+      showToast(`字号已切换为：${size === 'sm' ? '小' : size === 'lg' ? '大' : '中'}`);
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = {
+        info: 'bg-slate-900/90 dark:bg-white/95 text-white dark:text-slate-900',
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        warn: 'bg-amber-500 text-white'
+      };
+      el.className = `${colors[type] || colors.info} px-4 py-2.5 rounded-2xl shadow-lg text-xs sm:text-sm font-semibold animate-pop backdrop-blur-md text-center`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2200);
+    }
+
+    function showModal({ title, bodyHtml, buttons = [] }) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = bodyHtml;
+      const footer = document.getElementById('modal-footer');
+      footer.innerHTML = '';
+      if (buttons.length === 0) {
+        buttons = [{ text: '知道了', primary: true, onClick: closeModal }];
+      }
+      buttons.forEach(btn => {
+        const b = document.createElement('button');
+        b.textContent = btn.text;
+        b.className = btn.danger
+          ? 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-rose-600 text-white hover:bg-rose-700 transition'
+          : btn.primary
+            ? 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-brand text-white hover:opacity-90 transition'
+            : 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-300/70 transition';
+        b.onclick = () => { if (btn.onClick) btn.onClick(); };
+        footer.appendChild(b);
+      });
+      const overlay = document.getElementById('modal-overlay');
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+    }
+
+    function closeModal() {
+      const overlay = document.getElementById('modal-overlay');
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+    }
+
+    function openSheet(title, subtitle, bodyHtml) {
+      document.getElementById('sheet-title').textContent = title;
+      document.getElementById('sheet-subtitle').textContent = subtitle || '';
+      document.getElementById('sheet-body').innerHTML = bodyHtml;
+      const overlay = document.getElementById('sheet-overlay');
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+    }
+
+    function closeSheet() {
+      const overlay = document.getElementById('sheet-overlay');
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+    }
+
+    /*************************************************************************
+     * 4. iOS & Android 安装到手机（PWA）引导弹窗
+     *************************************************************************/
+    function openInstallAppModal() {
+      const ua = navigator.userAgent || '';
+      const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isAndroid = /Android/i.test(ua);
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+      let platformBadge = isIOS ? '检测到您的设备：iOS (iPhone / iPad)' : isAndroid ? '检测到您的设备：Android 手机' : '检测到您的设备：桌面端 / 通用浏览器';
+
+      const bodyHtml = `
+        <div class="space-y-4">
+          <div class="p-3 rounded-2xl bg-brand-soft text-brand text-xs font-bold flex items-center justify-between">
+            <span>📱 ${platformBadge}</span>
+            ${isStandalone ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500 text-white">已安装</span>' : ''}
+          </div>
+
+          ${deferredInstallPrompt ? `
+            <button onclick="triggerAndroidInstall()" class="w-full py-3 rounded-2xl bg-brand text-white font-bold text-sm shadow-md">
+              ⚡ 一键安装到手机桌面（Android / Chrome）
+            </button>
+          ` : ''}
+
+          <div class="space-y-3">
+            <div class="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 ${isIOS ? 'ring-2 ring-brand bg-brand-soft/20' : ''}">
+              <div class="font-bold text-slate-900 dark:text-white mb-1.5 flex items-center gap-1.5">
+                <span>🍎</span><span>iPhone / iPad（Safari 浏览器）</span>
+              </div>
+              <ol class="list-decimal list-inside space-y-1 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                <li>使用系统自带 <b>Safari 浏览器</b> 打开本页面；</li>
+                <li>点击底部工具栏正中间的 <b>“分享”</b> 图标（方框带向上箭头）；</li>
+                <li>向下滑动菜单，点击 <b>“添加到主屏幕”</b>；</li>
+                <li>点击右上角 <b>“添加”</b>，即可获得全屏无地址栏、适配灵动岛的原生 App 体验！</li>
+              </ol>
+            </div>
+
+            <div class="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 ${isAndroid ? 'ring-2 ring-brand bg-brand-soft/20' : ''}">
+              <div class="font-bold text-slate-900 dark:text-white mb-1.5 flex items-center gap-1.5">
+                <span>🤖</span><span>Android 安卓手机（Chrome / Edge / 夸克）</span>
+              </div>
+              <ol class="list-decimal list-inside space-y-1 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                <li>点击浏览器右上角 <b>“⋮”</b> 菜单图标；</li>
+                <li>选择 <b>“安装应用”</b> 或 <b>“添加到主屏幕”</b>；</li>
+                <li>确认添加后，桌面将生成独立「医考通 Pro」图标，支持离线本地刷题与数据持久化。</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      `;
+
+      showModal({
+        title: '安装到手机桌面（iOS / Android）',
+        bodyHtml,
+        buttons: [{ text: '我知道了', primary: true, onClick: closeModal }]
+      });
+    }
+
+    async function triggerAndroidInstall() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      if (outcome === 'accepted') {
+        showToast('正在安装到您的手机桌面...', 'success');
+      }
+      deferredInstallPrompt = null;
+      closeModal();
+    }
+
+    /*************************************************************************
+     * 5. 路由导航与考种切换
+     *************************************************************************/
+    function navigate(view) {
+      if (currentView === 'mock_exam' && view !== 'mock_exam' && view !== 'mock_report') {
+        showModal({
+          title: '退出全真模考？',
+          bodyHtml: '<p>当前正在计时模考中，退出将不保存本次模考成绩，确定离开吗？</p>',
+          buttons: [
+            { text: '继续考试', onClick: closeModal },
+            {
+              text: '确认退出', danger: true, onClick: () => {
+                clearInterval(quizSession.mockTimer);
+                closeModal();
+                currentView = view;
+                render();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }
+            }
+          ]
+        });
+        return;
+      }
+      currentView = view;
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateNavHighlight() {
+      const navEl = document.getElementById('bottom-nav');
+      const hideNav = currentView === 'quiz' || currentView === 'mock_exam';
+      navEl.style.display = hideNav ? 'none' : 'block';
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const target = btn.getAttribute('data-nav');
+        const active = currentView === target || (target === 'mock_setup' && currentView === 'mock_report');
+        if (active) {
+          btn.classList.add('text-brand', 'bg-brand-soft');
+          btn.classList.remove('text-slate-500', 'dark:text-slate-400');
+        } else {
+          btn.classList.remove('text-brand', 'bg-brand-soft');
+          btn.classList.add('text-slate-500', 'dark:text-slate-400');
+        }
+      });
+    }
+
+    function openCategoryPicker() {
+      const html = `
+        <div class="space-y-3">
+          <p class="text-xs text-slate-500">选择您的报考类别与执业/助理级别（决定模考 600分制 / 300分制 折算）：</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            ${Object.entries(SYLLABUS_2026_INFO).map(([catKey, info]) => {
+              const isSel = state.category === catKey;
+              return `
+                <div class="p-3.5 rounded-2xl border-2 transition ${isSel ? 'border-brand bg-brand-soft/40' : 'border-slate-200 dark:border-slate-700'}">
+                  <div class="font-extrabold text-sm text-slate-900 dark:text-white mb-2">${catKey}</div>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${info.levels.map((lvl, idx) => `
+                      <button onclick="selectCategory('${catKey}', ${idx})"
+                        class="text-xs px-2.5 py-1.5 rounded-xl border transition ${isSel && state.levelIndex === idx ? 'bg-brand text-white border-brand font-bold' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}">
+                        ${lvl.name} (${lvl.fullScore}分)
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+      showModal({
+        title: '切换考种与执业/助理级别',
+        bodyHtml: html,
+        buttons: [{ text: '完成', primary: true, onClick: closeModal }]
+      });
+    }
+
+    function selectCategory(catKey, levelIdx) {
+      state.category = catKey;
+      state.levelIndex = levelIdx;
+      wrongFilterSubject = '全部';
+      applyTheme();
+      saveState();
+      closeModal();
+      render();
+      showToast(`已切换：${SYLLABUS_2026_INFO[catKey].levels[levelIdx].name}`, 'success');
+    }
+
+    /*************************************************************************
+     * 6. 视图渲染：首页（2026考纲核查 + 新法变动专练 + SVG学习报告）
+     *************************************************************************/
+    function renderHome() {
+      const catInfo = SYLLABUS_2026_INFO[state.category];
+      const levelObj = catInfo.levels[state.levelIndex] || catInfo.levels[0];
+      const todayCount = state.dailyLog[getTodayStr()] || 0;
+      const goalPct = Math.min(100, Math.round((todayCount / state.dailyGoal) * 100));
+
+      const allQs = getAllQuestions();
+      const new2026Count = getNew2026Questions().length;
+      const historyIds = Object.keys(state.history);
+      const totalPracticed = historyIds.length;
+      const totalCorrect = historyIds.filter(id => state.history[id].correct).length;
+      const accuracy = totalPracticed ? Math.round((totalCorrect / totalPracticed) * 100) : 0;
+      const wrongCount = Object.keys(state.wrongBook).length;
+
+      // SVG 环形进度
+      const r = 34;
+      const c = 2 * Math.PI * r;
+      const goalOffset = c - (goalPct / 100) * c;
+      const accOffset = c - (accuracy / 100) * c;
+
+      // 分科正确率柱状图数据（取当前类别或全库前5个有记录/代表科目）
+      const catQs = getCategoryQuestions();
+      const subjects = [...new Set(catQs.map(q => q.subject))].slice(0, 5);
+      const subjectBars = subjects.map(sub => {
+        const sqs = catQs.filter(q => q.subject === sub);
+        const done = sqs.filter(q => state.history[q.id]);
+        const ok = done.filter(q => state.history[q.id].correct).length;
+        const pct = done.length ? Math.round((ok / done.length) * 100) : 0;
+        return { name: sub, total: sqs.length, done: done.length, pct };
+      });
+
+      return `
+        <div class="space-y-4 animate-pop">
+          <!-- 顶部原生风格导航栏 -->
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-2xl bg-brand text-white flex items-center justify-center font-black text-base shadow-sm">医</div>
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <h1 class="text-base font-extrabold tracking-tight text-slate-900 dark:text-white">医考通 Pro</h1>
+                  <span class="px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 text-[10px] font-extrabold">2026新纲</span>
+                </div>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">${levelObj.name} · ${levelObj.fullScore}分制</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="openInstallAppModal()" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 shadow-xs hover:border-brand/50 transition">
+                📱 装手机
+              </button>
+              <button onclick="openCategoryPicker()" class="px-2.5 py-1.5 rounded-xl bg-brand-soft text-brand text-xs font-extrabold">
+                ${state.category} ▾
+              </button>
+              <button onclick="toggleDarkMode()" title="切换护眼模式" class="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 shadow-xs">
+                ${state.darkMode ? '☀️' : '🌙'}
+              </button>
+            </div>
+          </div>
+
+          <!-- 核心仪表盘卡片 -->
+          <div class="rounded-3xl bg-gradient-to-br from-brand to-brand-dark text-white p-5 shadow-lg relative overflow-hidden">
+            <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-white/10 blur-xl pointer-events-none"></div>
+            <div class="flex items-center justify-between gap-4 relative z-10">
+              <div class="space-y-1.5 flex-1">
+                <span class="inline-block px-2.5 py-0.5 rounded-full bg-white/15 text-[11px] font-semibold">全库内置 ${allQs.length} 道 · 2026最新考纲</span>
+                <div class="flex items-baseline gap-2 pt-1">
+                  <span class="text-3xl font-black">${getDaysToExam()}</span>
+                  <span class="text-xs text-white/85">天 · 距离2026综合笔试</span>
+                </div>
+                <div class="text-xs text-white/90 pt-1">
+                  🔥 连续打卡 <b>${state.streakDays}</b> 天 &nbsp;·&nbsp; 错题 <b>${wrongCount}</b> 道
+                </div>
+              </div>
+              <div class="relative w-20 h-20 shrink-0 flex items-center justify-center">
+                <svg class="w-20 h-20 -rotate-90" viewBox="0 0 80 80">
+                  <circle cx="40" cy="40" r="${r}" stroke="rgba(255,255,255,0.22)" stroke-width="6" fill="none" />
+                  <circle cx="40" cy="40" r="${r}" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"
+                    class="ring-progress" stroke-dasharray="${c}" stroke-dashoffset="${goalOffset}" />
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                  <span class="text-sm font-black leading-none">${todayCount}/${state.dailyGoal}</span>
+                  <span class="text-[9px] text-white/80 mt-0.5">今日题量</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2026 最新考纲核查与变动专练卡片 -->
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 border border-emerald-200/80 dark:border-emerald-900/60 shadow-xs space-y-3">
+            <div class="flex items-center justify-between cursor-pointer" onclick="state.syllabusExpanded=!state.syllabusExpanded; saveState(); render()">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span class="text-sm font-extrabold text-slate-900 dark:text-white">2026 最新考纲已同步</span>
+              </div>
+              <span class="text-xs font-bold text-brand">${state.syllabusExpanded ? '收起核查 ▲' : '查看变动详情 ▼'}</span>
+            </div>
+
+            ${state.syllabusExpanded ? `
+              <div class="space-y-2 pt-1 text-xs text-slate-600 dark:text-slate-300 border-t border-slate-100 dark:border-slate-800">
+                ${Object.entries(SYLLABUS_2026_INFO).map(([k, v]) => `
+                  <div class="p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60">
+                    <div class="font-bold text-slate-900 dark:text-white mb-0.5">✅ ${k} · ${v.version}</div>
+                    <p class="leading-relaxed text-[11px]">${v.summary}</p>
+                  </div>
+                `).join('')}
+              </div>
+            ` : `
+              <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                已对齐 2025.9.1 新《传染病防治法》（40种/乙类甲管删禽流感/报告免责）、临床新增《中医学基础》及中医经典30分新大纲。
+              </p>
+            `}
+
+            <button onclick="startNew2026Drill()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-orange-500 to-rose-500 text-white font-extrabold text-sm shadow-sm hover:opacity-95 transition flex items-center justify-center gap-2">
+              <span>🔥 2026新考纲 / 新法变动专练</span>
+              <span class="px-2 py-0.5 rounded-full bg-white/20 text-xs">${new2026Count} 题</span>
+            </button>
+          </div>
+
+          <!-- 快捷刷题 4 宫格 -->
+          <div class="grid grid-cols-2 gap-3">
+            <button onclick="startCategorySequential()" class="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 shadow-xs hover:border-brand/50 transition text-left flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-brand-soft text-brand flex items-center justify-center font-bold text-lg shrink-0">📖</div>
+              <div>
+                <div class="font-bold text-sm">顺序刷题</div>
+                <div class="text-[11px] text-slate-500">${state.category} ${catQs.length} 题</div>
+              </div>
+            </button>
+            <button onclick="startRandomDrill()" class="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 shadow-xs hover:border-brand/50 transition text-left flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-lg shrink-0">🎲</div>
+              <div>
+                <div class="font-bold text-sm">随机抽题</div>
+                <div class="text-[11px] text-slate-500">全库精选 15 题</div>
+              </div>
+            </button>
+            <button onclick="startReciteMode()" class="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 shadow-xs hover:border-brand/50 transition text-left flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold text-lg shrink-0">⚡</div>
+              <div>
+                <div class="font-bold text-sm">背题速记</div>
+                <div class="text-[11px] text-slate-500">直接看答案口诀</div>
+              </div>
+            </button>
+            <button onclick="navigate('mock_setup')" class="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 shadow-xs hover:border-brand/50 transition text-left flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold text-lg shrink-0">⏱️</div>
+              <div>
+                <div class="font-bold text-sm">全真模考</div>
+                <div class="text-[11px] text-slate-500">${levelObj.fullScore}分制计时</div>
+              </div>
+            </button>
+          </div>
+
+          <!-- 可视化 SVG 学习报告卡片（环形正确率 + 分科柱状图） -->
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 border border-slate-200/70 dark:border-slate-800 shadow-xs space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-extrabold">📊 可视化学习报告</h2>
+              <span class="text-[11px] text-slate-400">累计已做 ${totalPracticed}/${allQs.length} 题</span>
+            </div>
+
+            <div class="flex items-center gap-4">
+              <!-- SVG 环形正确率图 -->
+              <div class="relative w-24 h-24 shrink-0 flex items-center justify-center">
+                <svg class="w-24 h-24 -rotate-90" viewBox="0 0 80 80">
+                  <circle cx="40" cy="40" r="${r}" class="stroke-slate-100 dark:stroke-slate-800" stroke-width="7" fill="none" />
+                  <circle cx="40" cy="40" r="${r}" class="stroke-emerald-500 ring-progress" stroke-width="7" fill="none" stroke-linecap="round"
+                    stroke-dasharray="${c}" stroke-dashoffset="${accOffset}" />
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                  <span class="text-base font-black text-emerald-600 dark:text-emerald-400">${accuracy}%</span>
+                  <span class="text-[10px] text-slate-400">总正确率</span>
+                </div>
+              </div>
+
+              <!-- SVG 分科掌握率柱状图 -->
+              <div class="flex-1 space-y-2">
+                ${subjectBars.map(bar => `
+                  <div>
+                    <div class="flex justify-between text-[11px] mb-0.5">
+                      <span class="font-semibold truncate max-w-[130px]">${escapeHtml(bar.name)}</span>
+                      <span class="text-slate-400">${bar.done}/${bar.total} · ${bar.pct}%</span>
+                    </div>
+                    <svg class="w-full h-2 rounded-full overflow-hidden" viewBox="0 0 100 6" preserveAspectRatio="none">
+                      <rect x="0" y="0" width="100" height="6" class="fill-slate-100 dark:fill-slate-800" rx="3" />
+                      <rect x="0" y="0" width="${bar.pct}" height="6" class="${bar.pct >= 60 ? 'fill-brand' : 'fill-amber-500'}" rx="3" />
+                    </svg>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function startNew2026Drill() {
+      const qs = getNew2026Questions();
+      if (!qs.length) return showToast('暂无新考纲题目', 'warn');
+      state.practiceMode = 'practice';
+      startQuizSession('🔥 2026新考纲/新法变动专练', qs, false);
+    }
+
+    function startCategorySequential() {
+      const qs = getCategoryQuestions();
+      if (!qs.length) return showToast('当前类别暂无题目', 'warn');
+      state.practiceMode = 'practice';
+      startQuizSession(`${state.category} · 顺序刷题`, qs, false);
+    }
+
+    function startRandomDrill() {
+      const pool = getAllQuestions();
+      const qs = [...pool].sort(() => Math.random() - 0.5).slice(0, Math.min(15, pool.length));
+      state.practiceMode = 'practice';
+      startQuizSession('全库随机抽题（15题）', qs, false);
+    }
+
+    function startReciteMode() {
+      const qs = getCategoryQuestions();
+      if (!qs.length) return showToast('当前类别暂无题目', 'warn');
+      state.practiceMode = 'recite';
+      startQuizSession(`${state.category} · 背题速记`, qs, false);
+    }
+
+    /*************************************************************************
+     * 7. 视图渲染：刷题中心（按科目专项刷题）
+     *************************************************************************/
+    function renderPracticeHub() {
+      const catQs = getCategoryQuestions();
+      const subjects = [...new Set(catQs.map(q => q.subject))];
+      const doneTotal = catQs.filter(q => state.history[q.id]).length;
+
+      return `
+        <div class="space-y-4 animate-pop">
+          <div class="flex items-center justify-between">
+            <div>
+              <h1 class="text-lg font-extrabold">${state.category} · 专项刷题</h1>
+              <p class="text-xs text-slate-500 mt-0.5">已完成 ${doneTotal} / ${catQs.length} 题</p>
+            </div>
+            <button onclick="openCategoryPicker()" class="px-3 py-1.5 rounded-xl bg-brand-soft text-brand text-xs font-bold">切换类别</button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="startCategorySequential()" class="py-3 px-4 rounded-2xl bg-brand text-white font-bold text-xs shadow-xs">顺序刷本类全部 (${catQs.length}题)</button>
+            <button onclick="startNew2026Drill()" class="py-3 px-4 rounded-2xl bg-orange-500 text-white font-bold text-xs shadow-xs">🔥 2026新纲专练 (${getNew2026Questions().length}题)</button>
+          </div>
+
+          <div class="space-y-2.5">
+            ${subjects.map(sub => {
+              const qs = catQs.filter(q => q.subject === sub);
+              const done = qs.filter(q => state.history[q.id]).length;
+              const pct = qs.length ? Math.round((done / qs.length) * 100) : 0;
+              const hasNew = qs.some(q => q.isNew2026);
+              return `
+                <div onclick="startSubjectQuiz('${escapeHtml(sub)}')" class="cursor-pointer bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/70 dark:border-slate-800 shadow-xs hover:border-brand/50 transition">
+                  <div class="flex items-center justify-between mb-2">
+                    <div class="flex items-center gap-2">
+                      <span class="font-bold text-sm">${escapeHtml(sub)}</span>
+                      ${hasNew ? '<span class="px-1.5 py-0.5 rounded-md bg-rose-500/10 text-rose-600 dark:text-rose-400 text-[10px] font-bold">2026新纲</span>' : ''}
+                    </div>
+                    <span class="text-xs font-bold text-brand">${done}/${qs.length}</span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                    <div class="h-full bg-brand rounded-full transition-all" style="width:${pct}%"></div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function startSubjectQuiz(sub) {
+      const qs = getCategoryQuestions().filter(q => q.subject === sub);
+      if (!qs.length) return;
+      state.practiceMode = 'practice';
+      startQuizSession(`专项刷题 · ${sub}`, qs, false);
+    }
+
+    function startSingleQuestion(qId) {
+      const q = getAllQuestions().find(item => item.id === qId);
+      if (q) {
+        state.practiceMode = 'practice';
+        startQuizSession(`单题精练 · ${q.subject}`, [q], false);
+      }
+    }
+
+    function startQuizSession(title, questions, isMock, durationMin = 20) {
+      clearInterval(quizSession.mockTimer);
+      quizSession = {
+        title,
+        questions,
+        index: 0,
+        isMock,
+        mockAnswers: {},
+        mockTimer: null,
+        mockRemainingSec: durationMin * 60,
+        mockTotalSec: durationMin * 60,
+        mockFinishedReport: null
+      };
+      if (isMock) {
+        currentView = 'mock_exam';
+        quizSession.mockTimer = setInterval(() => {
+          quizSession.mockRemainingSec--;
+          const el = document.getElementById('mock-timer-text');
+          if (el) el.textContent = formatTime(quizSession.mockRemainingSec);
+          if (quizSession.mockRemainingSec <= 0) {
+            clearInterval(quizSession.mockTimer);
+            showToast('考试时间到，系统已自动交卷', 'warn');
+            submitMockExam();
+          }
+        }, 1000);
+      } else {
+        currentView = 'quiz';
+      }
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /*************************************************************************
+     * 8. 视图渲染：答题界面（支持触摸左右滑切题 + AI 名师考点追问）
+     *************************************************************************/
+    function renderQuizView() {
+      const { questions, index, isMock } = quizSession;
+      const q = questions[index];
+      if (!q) return '<div class="text-center py-12 text-slate-400">暂无题目</div>';
+
+      const isRecite = !isMock && state.practiceMode === 'recite';
+      const userRecord = isMock ? null : state.history[q.id];
+      const selectedIdx = isMock ? quizSession.mockAnswers[index] : (userRecord ? userRecord.answered : undefined);
+      const showAnalysis = isRecite || (!isMock && selectedIdx !== undefined);
+
+      const isFav = state.favorites.includes(q.id);
+      const isDoubt = state.doubts.includes(q.id);
+      const noteText = state.notes[q.id] || '';
+      const aiReply = aiExplanationCache[q.id] || '';
+
+      return `
+        <div id="quiz-touch-area" class="space-y-4 pb-20 animate-pop">
+          <!-- 顶部吸顶栏 -->
+          <div class="flex items-center justify-between gap-2 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md p-2.5 rounded-2xl border border-slate-200/70 dark:border-slate-800 shadow-xs sticky top-2 z-30">
+            <button onclick="navigate('${isMock ? 'mock_setup' : 'practice_hub'}')" class="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+
+            ${isMock ? `
+              <div class="flex items-center gap-1.5 font-mono font-bold text-sm text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 px-3 py-1 rounded-xl">
+                <span>⏱</span><span id="mock-timer-text">${formatTime(quizSession.mockRemainingSec)}</span>
+              </div>
+              <button onclick="checkAndSubmitMock()" class="px-3.5 py-1.5 rounded-xl bg-brand text-white text-xs font-bold">交卷</button>
+            ` : `
+              <div class="flex bg-slate-100 dark:bg-slate-800 p-0.5 rounded-xl text-xs font-bold">
+                <button onclick="setPracticeMode('practice')" class="px-3 py-1 rounded-lg transition ${!isRecite ? 'bg-white dark:bg-slate-700 text-brand shadow-xs' : 'text-slate-500'}">刷题</button>
+                <button onclick="setPracticeMode('recite')" class="px-3 py-1 rounded-lg transition ${isRecite ? 'bg-white dark:bg-slate-700 text-brand shadow-xs' : 'text-slate-500'}">背题</button>
+              </div>
+              <div class="flex items-center gap-1">
+                <button onclick="cycleFontSize()" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-bold">A±</button>
+                <button onclick="openAnswerSheet()" class="text-xs font-bold px-2.5 py-1 rounded-xl bg-brand-soft text-brand">${index + 1}/${questions.length}</button>
+              </div>
+            `}
+          </div>
+
+          <!-- 题目主卡片 -->
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/70 dark:border-slate-800 shadow-xs space-y-4">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="px-2 py-0.5 rounded-lg bg-brand text-white text-[11px] font-bold">${escapeHtml(q.type)}型</span>
+                <span class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-semibold">${escapeHtml(q.subject)}</span>
+                ${q.isNew2026 ? `<span class="px-2 py-0.5 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 text-[11px] font-extrabold">🔥 ${escapeHtml(q.syllabusTag)}</span>` : `<span class="px-2 py-0.5 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-[11px] font-semibold">${escapeHtml(q.syllabusTag)}</span>`}
+              </div>
+              <span class="text-xs text-slate-400 font-mono">${index + 1}/${questions.length}</span>
+            </div>
+
+            <div class="q-stem-text font-bold text-slate-900 dark:text-white">
+              ${escapeHtml(q.stem)}
+            </div>
+
+            <!-- A-E 五选项 -->
+            <div class="space-y-2.5 pt-1">
+              ${q.options.map((opt, oIdx) => {
+                let btnStyle = 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-brand/50';
+                let badgeStyle = 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+
+                if (isMock) {
+                  if (selectedIdx === oIdx) {
+                    btnStyle = 'border-brand bg-brand-soft/50';
+                    badgeStyle = 'bg-brand text-white';
+                  }
+                } else if (showAnalysis) {
+                  if (oIdx === q.answer) {
+                    btnStyle = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/30';
+                    badgeStyle = 'bg-emerald-500 text-white';
+                  } else if (selectedIdx === oIdx && oIdx !== q.answer) {
+                    btnStyle = 'border-rose-500 bg-rose-50 dark:bg-rose-950/30 animate-shake';
+                    badgeStyle = 'bg-rose-500 text-white';
+                  }
+                }
+
+                return `
+                  <button onclick="handleSelectOption(${oIdx})" class="w-full flex items-start gap-3 p-3.5 rounded-2xl border-2 text-left transition ${btnStyle}">
+                    <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0 mt-0.5 ${badgeStyle}">
+                      ${OPTION_LETTERS[oIdx]}
+                    </span>
+                    <span class="q-opt-text text-slate-800 dark:text-slate-100 flex-1">${escapeHtml(opt)}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- 底部小工具栏 -->
+            <div class="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800 text-xs">
+              <div class="flex items-center gap-3">
+                <button onclick="toggleFavorite('${q.id}')" class="font-semibold ${isFav ? 'text-amber-500' : 'text-slate-500'}">
+                  ${isFav ? '★ 已收藏' : '☆ 收藏'}
+                </button>
+                <button onclick="toggleDoubt('${q.id}')" class="font-semibold ${isDoubt ? 'text-rose-500' : 'text-slate-500'}">
+                  ${isDoubt ? '🚩 已存疑' : '⚐ 标存疑'}
+                </button>
+              </div>
+              <span class="text-[11px] text-slate-400">👈 左右滑动切题 👉</span>
+            </div>
+          </div>
+
+          <!-- 解析、口诀、AI名师追问与个人笔记 -->
+          ${showAnalysis ? `
+            <div class="space-y-3 animate-pop">
+              <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/70 dark:border-slate-800 shadow-xs space-y-3">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <span class="text-sm font-bold">正确答案：</span>
+                    <span class="px-2.5 py-0.5 rounded-lg bg-emerald-500 text-white font-black text-sm">${OPTION_LETTERS[q.answer]}</span>
+                  </div>
+                  ${selectedIdx !== undefined ? `
+                    <span class="text-xs font-bold ${selectedIdx === q.answer ? 'text-emerald-600' : 'text-rose-500'}">
+                      ${selectedIdx === q.answer ? '✓ 回答正确' : `✗ 你的答案：${OPTION_LETTERS[selectedIdx]}`}
+                    </span>
+                  ` : ''}
+                </div>
+                <div class="inline-block px-2.5 py-1 rounded-lg bg-brand-soft text-brand text-xs font-bold">🎯 核心考点：${escapeHtml(q.keyPoint)}</div>
+                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                  <b class="text-slate-900 dark:text-white">详尽解析：</b>${escapeHtml(q.explanation)}
+                </p>
+
+                <!-- AI 名师深度追问 -->
+                <div class="pt-2 border-t border-slate-100 dark:border-slate-800">
+                  <button onclick="askAiAboutQuestion('${q.id}')" id="ai-ask-btn-${q.id}" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 to-sky-500 text-white text-xs font-bold shadow-xs hover:opacity-95 transition">
+                    ✨ AI 名师考点深度精讲 / 易混鉴别追问
+                  </button>
+                  ${aiReply ? `
+                    <div class="mt-3 p-3.5 rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/30 border border-indigo-200/60 dark:border-indigo-800/50 text-xs text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-wrap">${escapeHtml(aiReply)}</div>
+                  ` : ''}
+                </div>
+              </div>
+
+              <!-- 速记口诀 -->
+              <div class="rounded-2xl bg-amber-50/90 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/50 p-4">
+                <div class="text-xs font-bold text-amber-700 dark:text-amber-400 mb-1">💡 速记口诀</div>
+                <p class="text-sm font-bold text-slate-900 dark:text-amber-100">${escapeHtml(q.mnemonic)}</p>
+              </div>
+
+              <!-- 个人笔记 -->
+              <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/70 dark:border-slate-800 shadow-xs">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-bold text-slate-600 dark:text-slate-300">📝 个人学习笔记</span>
+                  <button onclick="saveNoteFor('${q.id}')" class="text-xs text-brand font-bold">保存笔记</button>
+                </div>
+                <textarea id="note-textarea" rows="2" placeholder="记录本题易错点或鉴别要点..." class="w-full text-sm p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-brand">${escapeHtml(noteText)}</textarea>
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- 底部固定切题栏 -->
+          <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-3xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-lg border-t border-slate-200 dark:border-slate-800 px-4 pt-2.5 safe-bottom flex items-center justify-between gap-2.5 z-40">
+            <button onclick="prevQuestion()" ${index === 0 ? 'disabled' : ''} class="flex-1 py-2.5 rounded-xl font-bold text-sm border border-slate-200 dark:border-slate-700 disabled:opacity-40">上一题</button>
+            <button onclick="openAnswerSheet()" class="px-4 py-2.5 rounded-xl font-bold text-sm bg-slate-100 dark:bg-slate-800">答题卡</button>
+            ${index === questions.length - 1 && isMock
+              ? `<button onclick="checkAndSubmitMock()" class="flex-1 py-2.5 rounded-xl font-bold text-sm bg-brand text-white">提交试卷</button>`
+              : `<button onclick="nextQuestion()" ${index === questions.length - 1 ? 'disabled' : ''} class="flex-1 py-2.5 rounded-xl font-bold text-sm bg-brand text-white disabled:opacity-40">下一题</button>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    function bindQuizTouchSwipe() {
+      const area = document.getElementById('quiz-touch-area');
+      if (!area) return;
+      area.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+        touchStartY = e.changedTouches[0].screenY;
+      }, { passive: true });
+      area.addEventListener('touchend', (e) => {
+        const dx = e.changedTouches[0].screenX - touchStartX;
+        const dy = e.changedTouches[0].screenY - touchStartY;
+        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          if (dx < 0) nextQuestion();
+          else prevQuestion();
+        }
+      }, { passive: true });
+    }
+
+    function cycleFontSize() {
+      const order = ['sm', 'md', 'lg'];
+      const next = order[(order.indexOf(state.fontSize || 'md') + 1) % order.length];
+      setFontSize(next);
+    }
+
+    function setPracticeMode(mode) {
+      state.practiceMode = mode;
+      saveState();
+      render();
+    }
+
+    function handleSelectOption(oIdx) {
+      const { questions, index, isMock } = quizSession;
+      const q = questions[index];
+      if (!q) return;
+
+      if (isMock) {
+        quizSession.mockAnswers[index] = oIdx;
+        render();
+        return;
+      }
+      if (state.practiceMode === 'recite') return;
+
+      const isCorrect = oIdx === q.answer;
+      state.history[q.id] = { answered: oIdx, correct: isCorrect, ts: Date.now() };
+      recordDailyActivity();
+
+      if (!isCorrect) {
+        const prev = state.wrongBook[q.id] || { count: 0 };
+        state.wrongBook[q.id] = { count: prev.count + 1, lastWrong: Date.now() };
+      } else if (state.autoRemoveWrong && state.wrongBook[q.id]) {
+        delete state.wrongBook[q.id];
+        showToast('答对了！已自动移出错题本', 'success');
+      }
+
+      saveState();
+      render();
+    }
+
+    function prevQuestion() {
+      if (quizSession.index > 0) {
+        quizSession.index--;
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function nextQuestion() {
+      if (quizSession.index < quizSession.questions.length - 1) {
+        quizSession.index++;
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function jumpToQuestion(idx) {
+      quizSession.index = idx;
+      closeSheet();
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleFavorite(qId) {
+      const idx = state.favorites.indexOf(qId);
+      if (idx >= 0) { state.favorites.splice(idx, 1); showToast('已取消收藏'); }
+      else { state.favorites.push(qId); showToast('已加入收藏夹', 'success'); }
+      saveState();
+      render();
+    }
+
+    function toggleDoubt(qId) {
+      const idx = state.doubts.indexOf(qId);
+      if (idx >= 0) state.doubts.splice(idx, 1);
+      else { state.doubts.push(qId); showToast('已标记存疑'); }
+      saveState();
+      render();
+    }
+
+    function saveNoteFor(qId) {
+      const val = (document.getElementById('note-textarea')?.value || '').trim();
+      if (val) { state.notes[qId] = val; showToast('笔记已保存', 'success'); }
+      else { delete state.notes[qId]; showToast('笔记已清空'); }
+      saveState();
+    }
+
+    function openAnswerSheet() {
+      const { questions, index, isMock, mockAnswers } = quizSession;
+      const html = `
+        <div class="grid grid-cols-5 sm:grid-cols-8 gap-2.5">
+          ${questions.map((q, i) => {
+            const isDoubt = state.doubts.includes(q.id);
+            let cls = 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+            if (i === index) cls = 'bg-brand text-white font-black';
+            else if (isMock) {
+              if (mockAnswers[i] !== undefined) cls = 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/40 font-bold';
+            } else {
+              const rec = state.history[q.id];
+              if (rec) cls = rec.correct ? 'bg-emerald-500 text-white font-bold' : 'bg-rose-500 text-white font-bold';
+            }
+            return `<button onclick="jumpToQuestion(${i})" class="h-10 rounded-xl text-sm flex items-center justify-center ${cls} ${isDoubt ? 'ring-2 ring-amber-400' : ''}">${i + 1}</button>`;
+          }).join('')}
+        </div>
+      `;
+      openSheet('答题卡', `共 ${questions.length} 题`, html);
+    }
+
+    /*************************************************************************
+     * 9. 视图渲染：全真模考（支持 600分制/300分制 折算与 60% 及格线）
+     *************************************************************************/
+    function renderMockSetup() {
+      const catInfo = SYLLABUS_2026_INFO[state.category];
+      const levelObj = catInfo.levels[state.levelIndex] || catInfo.levels[0];
+      const pool = getCategoryQuestions();
+      return `
+        <div class="space-y-4 animate-pop">
+          <div class="flex items-center justify-between">
+            <div>
+              <h1 class="text-lg font-extrabold">全真计时模考</h1>
+              <p class="text-xs text-slate-500 mt-0.5">${levelObj.name} · 折算 ${levelObj.fullScore} 分制（${levelObj.passScore}分及格）</p>
+            </div>
+            <button onclick="openCategoryPicker()" class="px-3 py-1.5 rounded-xl bg-brand-soft text-brand text-xs font-bold">切换级别</button>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/70 dark:border-slate-800 shadow-xs space-y-5">
+            <div>
+              <label class="block text-sm font-bold mb-2">组卷题量</label>
+              <div class="grid grid-cols-3 gap-2.5">
+                ${[10, 20, Math.min(30, getAllQuestions().length)].map((n, idx) => `
+                  <label class="cursor-pointer">
+                    <input type="radio" name="mockCount" value="${n}" ${idx === 0 ? 'checked' : ''} class="peer hidden" />
+                    <div class="py-2.5 text-center rounded-xl border-2 border-slate-200 dark:border-slate-700 peer-checked:border-brand peer-checked:bg-brand-soft peer-checked:text-brand font-bold text-sm">${n} 题</div>
+                  </label>
+                `).join('')}
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-sm font-bold mb-2">模考范围</label>
+              <div class="grid grid-cols-2 gap-2.5">
+                <label class="cursor-pointer">
+                  <input type="radio" name="mockScope" value="cat" checked class="peer hidden" />
+                  <div class="py-2.5 text-center rounded-xl border-2 border-slate-200 dark:border-slate-700 peer-checked:border-brand peer-checked:bg-brand-soft peer-checked:text-brand font-bold text-xs">当前类别 (${pool.length}题)</div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="mockScope" value="all" class="peer hidden" />
+                  <div class="py-2.5 text-center rounded-xl border-2 border-slate-200 dark:border-slate-700 peer-checked:border-brand peer-checked:bg-brand-soft peer-checked:text-brand font-bold text-xs">全库综合 (${getAllQuestions().length}题)</div>
+                </label>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-sm font-bold mb-2">倒计时长</label>
+              <div class="grid grid-cols-3 gap-2.5">
+                ${[15, 30, 60].map((m, idx) => `
+                  <label class="cursor-pointer">
+                    <input type="radio" name="mockTime" value="${m}" ${idx === 0 ? 'checked' : ''} class="peer hidden" />
+                    <div class="py-2.5 text-center rounded-xl border-2 border-slate-200 dark:border-slate-700 peer-checked:border-brand peer-checked:bg-brand-soft peer-checked:text-brand font-bold text-sm">${m} 分钟</div>
+                  </label>
+                `).join('')}
+              </div>
+            </div>
+
+            <button onclick="launchMockExam()" class="w-full py-3.5 rounded-2xl bg-brand text-white font-extrabold text-sm shadow-md">开始全真模考</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function launchMockExam() {
+      const scope = document.querySelector('input[name="mockScope"]:checked')?.value || 'cat';
+      const pool = scope === 'all' ? getAllQuestions() : getCategoryQuestions();
+      if (!pool.length) return showToast('题库为空', 'warn');
+      const count = parseInt(document.querySelector('input[name="mockCount"]:checked')?.value || 10);
+      const mins = parseInt(document.querySelector('input[name="mockTime"]:checked')?.value || 15);
+      const selected = [...pool].sort(() => Math.random() - 0.5).slice(0, Math.min(count, pool.length));
+      startQuizSession('全真模拟考试', selected, true, mins);
+    }
+
+    function checkAndSubmitMock() {
+      const total = quizSession.questions.length;
+      const unanswered = total - Object.keys(quizSession.mockAnswers).length;
+      showModal({
+        title: '确认提交试卷？',
+        bodyHtml: unanswered > 0 ? `<p>还有 <b class="text-rose-500">${unanswered}</b> 题未作答，确认现在交卷吗？</p>` : `<p>全部 ${total} 题已作答，确认交卷？</p>`,
+        buttons: [
+          { text: '继续检查', onClick: closeModal },
+          { text: '确认交卷', primary: true, onClick: () => { closeModal(); submitMockExam(); } }
+        ]
+      });
+    }
+
+    function submitMockExam() {
+      clearInterval(quizSession.mockTimer);
+      const { questions, mockAnswers, mockTotalSec, mockRemainingSec } = quizSession;
+      const levelObj = SYLLABUS_2026_INFO[state.category].levels[state.levelIndex] || SYLLABUS_2026_INFO[state.category].levels[0];
+
+      let correctCount = 0;
+      const subjectStats = {};
+      const wrongList = [];
+
+      questions.forEach((q, idx) => {
+        const ans = mockAnswers[idx];
+        const ok = ans === q.answer;
+        if (!subjectStats[q.subject]) subjectStats[q.subject] = { total: 0, correct: 0 };
+        subjectStats[q.subject].total++;
+        if (ok) {
+          correctCount++;
+          subjectStats[q.subject].correct++;
+        } else {
+          wrongList.push(q);
+          const prev = state.wrongBook[q.id] || { count: 0 };
+          state.wrongBook[q.id] = { count: prev.count + 1, lastWrong: Date.now() };
+        }
+        if (ans !== undefined) {
+          state.history[q.id] = { answered: ans, correct: ok, ts: Date.now() };
+          recordDailyActivity();
+        }
+      });
+
+      saveState();
+      const rate = correctCount / questions.length;
+      quizSession.mockFinishedReport = {
+        total: questions.length,
+        correct: correctCount,
+        pct: Math.round(rate * 100),
+        scaledScore: Math.round(rate * levelObj.fullScore),
+        fullScore: levelObj.fullScore,
+        passScore: levelObj.passScore,
+        passed: rate >= 0.6,
+        timeUsedSec: Math.max(1, mockTotalSec - mockRemainingSec),
+        subjectStats,
+        wrongList
+      };
+      currentView = 'mock_report';
+      render();
+    }
+
+    function renderMockReport() {
+      const r = quizSession.mockFinishedReport;
+      if (!r) return renderMockSetup();
+      return `
+        <div class="space-y-4 animate-pop">
+          <div class="flex items-center justify-between">
+            <h1 class="text-lg font-extrabold">模考成绩单</h1>
+            <button onclick="navigate('mock_setup')" class="text-xs font-bold text-brand">再考一次</button>
+          </div>
+
+          <div class="rounded-3xl p-6 text-center text-white shadow-lg ${r.passed ? 'bg-gradient-to-br from-emerald-500 to-teal-600' : 'bg-gradient-to-br from-rose-500 to-orange-600'}">
+            <div class="text-xs font-semibold opacity-90">${r.passed ? '🎉 恭喜达标（≥60%国家固定分数线）' : '💪 暂未达标，请重点攻克错题'}</div>
+            <div class="text-5xl font-black my-2">${r.scaledScore}<span class="text-base font-bold ml-1">/ ${r.fullScore}分</span></div>
+            <div class="flex justify-center gap-5 text-xs mt-2 opacity-95">
+              <span>答对 ${r.correct}/${r.total}</span>
+              <span>正确率 ${r.pct}%</span>
+              <span>用时 ${formatTime(r.timeUsedSec)}</span>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/70 dark:border-slate-800 shadow-xs space-y-3">
+            <h2 class="text-sm font-extrabold">分科掌握率</h2>
+            ${Object.entries(r.subjectStats).map(([sub, st]) => {
+              const p = Math.round((st.correct / st.total) * 100);
+              return `
+                <div>
+                  <div class="flex justify-between text-xs mb-1">
+                    <span class="font-semibold">${escapeHtml(sub)}</span>
+                    <span class="text-slate-500">${st.correct}/${st.total} (${p}%)</span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                    <div class="h-full rounded-full ${p >= 60 ? 'bg-emerald-500' : 'bg-rose-500'}" style="width:${p}%"></div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <button onclick="reviewMock(false)" class="py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-bold text-sm">查看全部解析</button>
+            <button onclick="reviewMock(true)" ${r.wrongList.length === 0 ? 'disabled' : ''} class="py-3 rounded-2xl bg-brand text-white font-bold text-sm disabled:opacity-40">仅看错题 (${r.wrongList.length})</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function reviewMock(onlyWrong) {
+      const list = onlyWrong ? quizSession.mockFinishedReport.wrongList : quizSession.questions;
+      if (!list.length) return;
+      state.practiceMode = 'recite';
+      startQuizSession(onlyWrong ? '模考错题解析' : '模考全部解析', list, false);
+    }
+
+    /*************************************************************************
+     * 10. 视图渲染：错题本 / 收藏 / 笔记
+     *************************************************************************/
+    function renderWrongView() {
+      const allQs = getAllQuestions();
+      const wrongQs = allQs.filter(q => state.wrongBook[q.id]);
+      const favQs = allQs.filter(q => state.favorites.includes(q.id));
+      const noteQs = allQs.filter(q => state.notes[q.id]);
+
+      let list = wrongTab === 'wrong' ? wrongQs : wrongTab === 'favorites' ? favQs : noteQs;
+      const subjects = ['全部', ...new Set(list.map(q => q.subject))];
+      if (!subjects.includes(wrongFilterSubject)) wrongFilterSubject = '全部';
+      if (wrongFilterSubject !== '全部') list = list.filter(q => q.subject === wrongFilterSubject);
+
+      return `
+        <div class="space-y-4 animate-pop">
+          <div class="flex items-center justify-between">
+            <h1 class="text-lg font-extrabold">错题本与收藏</h1>
+            <label class="flex items-center gap-1.5 text-xs text-slate-500 cursor-pointer">
+              <input type="checkbox" ${state.autoRemoveWrong ? 'checked' : ''} onchange="state.autoRemoveWrong=this.checked; saveState();" class="accent-brand rounded" />
+              <span>答对自动移出</span>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-3 gap-1 bg-slate-200/70 dark:bg-slate-800 p-1 rounded-2xl text-xs font-bold">
+            <button onclick="wrongTab='wrong'; wrongFilterSubject='全部'; render()" class="py-2 rounded-xl ${wrongTab === 'wrong' ? 'bg-white dark:bg-slate-900 text-brand shadow-xs' : 'text-slate-500'}">错题 (${wrongQs.length})</button>
+            <button onclick="wrongTab='favorites'; wrongFilterSubject='全部'; render()" class="py-2 rounded-xl ${wrongTab === 'favorites' ? 'bg-white dark:bg-slate-900 text-brand shadow-xs' : 'text-slate-500'}">收藏 (${favQs.length})</button>
+            <button onclick="wrongTab='notes'; wrongFilterSubject='全部'; render()" class="py-2 rounded-xl ${wrongTab === 'notes' ? 'bg-white dark:bg-slate-900 text-brand shadow-xs' : 'text-slate-500'}">笔记 (${noteQs.length})</button>
+          </div>
+
+          ${list.length > 0 ? `
+            <button onclick="startWrongRedo()" class="w-full py-3 rounded-2xl bg-brand text-white font-bold text-sm shadow-xs">一键重做当前列表 (${list.length}题)</button>
+          ` : ''}
+
+          <div class="space-y-2.5">
+            ${list.length === 0 ? `
+              <div class="text-center py-14 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/70 dark:border-slate-800">
+                <div class="text-3xl mb-2">✨</div>
+                <p class="text-sm text-slate-500">当前列表为空，继续保持！</p>
+              </div>
+            ` : list.map(q => `
+              <div onclick="startSingleQuestion('${q.id}')" class="cursor-pointer bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/70 dark:border-slate-800 shadow-xs hover:border-brand/50 transition space-y-1.5">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="px-2 py-0.5 rounded-md bg-brand-soft text-brand font-bold">${escapeHtml(q.subject)} · ${escapeHtml(q.type)}</span>
+                  ${wrongTab === 'wrong' ? `<span class="text-rose-500 font-bold">错 ${state.wrongBook[q.id]?.count || 1} 次</span>` : ''}
+                </div>
+                <p class="text-sm font-semibold text-slate-800 dark:text-slate-100 line-clamp-2">${escapeHtml(q.stem)}</p>
+                ${wrongTab === 'notes' && state.notes[q.id] ? `<div class="text-xs p-2 rounded-xl bg-amber-50 dark:bg-amber-950/30 text-amber-800 dark:text-amber-200">📝 ${escapeHtml(state.notes[q.id])}</div>` : ''}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function startWrongRedo() {
+      const allQs = getAllQuestions();
+      let list = wrongTab === 'wrong' ? allQs.filter(q => state.wrongBook[q.id])
+        : wrongTab === 'favorites' ? allQs.filter(q => state.favorites.includes(q.id))
+        : allQs.filter(q => state.notes[q.id]);
+      if (wrongFilterSubject !== '全部') list = list.filter(q => q.subject === wrongFilterSubject);
+      if (!list.length) return;
+      state.practiceMode = 'practice';
+      startQuizSession('错题/收藏专项重做', list, false);
+    }
+
+    /*************************************************************************
+     * 11. 视图渲染：题库 / AI 智能出题 & 设置（含 JSON/CSV 导入导出 + 安装手机）
+     *************************************************************************/
+    function renderBankAiView() {
+      return `
+        <div class="space-y-4 animate-pop">
+          <div class="flex items-center justify-between">
+            <h1 class="text-lg font-extrabold">题库扩展与 AI 助教</h1>
+            <button onclick="openInstallAppModal()" class="px-3 py-1.5 rounded-xl bg-brand-soft text-brand text-xs font-bold">📱 安装到手机</button>
+          </div>
+
+          <!-- AI 按 2026 新考纲智能出题 -->
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-indigo-200/70 dark:border-indigo-900/60 shadow-xs space-y-3">
+            <div class="flex items-center gap-2">
+              <span class="text-lg">✨</span>
+              <div>
+                <h2 class="text-sm font-extrabold">AI 按 2026 新考纲智能出题</h2>
+                <p class="text-[11px] text-slate-500">输入薄弱知识点，Gemini 自动生成标准 5 选项医考题并入本地题库</p>
+              </div>
+            </div>
+            <input id="ai-topic-input" type="text" placeholder="例如：2025新传染病法乙类甲管、慢性心衰新四联、伤寒论少阳病..." class="w-full text-sm px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-brand" />
+            <div class="flex gap-2">
+              <select id="ai-count-select" class="px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">
+                <option value="2">生成 2 题</option>
+                <option value="3" selected>生成 3 题</option>
+                <option value="5">生成 5 题</option>
+              </select>
+              <button id="ai-gen-btn" onclick="generateAiQuestions()" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-600 text-white text-xs font-extrabold shadow-xs hover:opacity-95 transition">
+                一键生成并加入题库
+              </button>
+            </div>
+          </div>
+
+          <!-- JSON / CSV 题库导入导出 -->
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/70 dark:border-slate-800 shadow-xs space-y-3">
+            <h2 class="text-sm font-extrabold">📥 JSON / CSV 题库导入与导出</h2>
+            <div class="grid grid-cols-2 gap-2.5">
+              <label class="py-2.5 px-3 rounded-xl bg-brand text-white text-xs font-bold text-center cursor-pointer">
+                导入 JSON / CSV 文件
+                <input type="file" accept=".json,.csv" onchange="handleImportFile(event)" class="hidden" />
+              </label>
+              <button onclick="exportBankJson()" class="py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">导出全部题库 (JSON)</button>
+              <button onclick="exportBankCsv()" class="py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">导出全部题库 (CSV)</button>
+              <button onclick="exportBackupState()" class="py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">备份学习记录</button>
+            </div>
+          </div>
+
+          <!-- 护眼主题与字号设置 -->
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/70 dark:border-slate-800 shadow-xs space-y-3">
+            <h2 class="text-sm font-extrabold">⚙️ 外观、字号与数据重置</h2>
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold">答题字号</span>
+              <div class="flex gap-1.5">
+                ${[['sm','小'],['md','中'],['lg','大']].map(([k, lbl]) => `
+                  <button onclick="setFontSize('${k}')" class="px-3 py-1 rounded-lg font-bold ${state.fontSize === k ? 'bg-brand text-white' : 'bg-slate-100 dark:bg-slate-800'}">${lbl}</button>
+                `).join('')}
+              </div>
+            </div>
+            <div class="flex items-center justify-between text-xs pt-1">
+              <span class="font-semibold">护眼主题</span>
+              <button onclick="toggleDarkMode()" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 font-bold">${state.darkMode ? '🌙 夜间模式' : '☀️ 日间模式'}</button>
+            </div>
+            <button onclick="confirmResetProgress()" class="w-full mt-2 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/30 text-rose-600 dark:text-rose-400 text-xs font-bold">重置刷题进度与错题记录</button>
+          </div>
+
+          <p class="text-center text-[11px] text-slate-400 pb-2">
+            医考通 Pro 2026新考纲版 · 手机触摸左右滑切题 · 键盘 A-E / ←→ 快捷键
+          </p>
+        </div>
+      `;
+    }
+
+    /*************************************************************************
+     * 12. Gemini API 集成（指数退避重试 + AI智能出题 + AI名师追问）
+     *************************************************************************/
+    async function fetchGeminiWithRetry(payload, maxRetries = 3) {
+      const apiKey = ""; // 运行时自动注入
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      let delay = 1000;
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return await res.json();
+        } catch (err) {
+          if (attempt === maxRetries) throw err;
+          await new Promise(r => setTimeout(r, delay));
+          delay *= 2;
+        }
+      }
+    }
+
+    async function generateAiQuestions() {
+      const topic = (document.getElementById('ai-topic-input')?.value || '').trim();
+      const count = parseInt(document.getElementById('ai-count-select')?.value || '3');
+      if (!topic) return showToast('请先输入要出题的医学知识点', 'warn');
+
+      const btn = document.getElementById('ai-gen-btn');
+      const oldText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'AI 正在按2026新考纲命制试题...';
+
+      const payload = {
+        contents: [{
+          parts: [{
+            text: `你是中国国家执业/助理医师资格考试命题专家。请严格依据2026最新考试大纲及2025年9月1日施行的《传染病防治法（2025修订）》，围绕“${topic}”命制 ${count} 道高质量5选1单项选择题（类别归属：${state.category}）。`
+          }]
+        }],
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "ARRAY",
+            items: {
+              type: "OBJECT",
+              properties: {
+                subject: { type: "STRING" },
+                type: { type: "STRING" },
+                syllabusTag: { type: "STRING" },
+                isNew2026: { type: "BOOLEAN" },
+                stem: { type: "STRING" },
+                options: { type: "ARRAY", items: { type: "STRING" } },
+                answer: { type: "INTEGER" },
+                keyPoint: { type: "STRING" },
+                mnemonic: { type: "STRING" },
+                explanation: { type: "STRING" }
+              },
+              required: ["subject", "type", "stem", "options", "answer", "keyPoint", "mnemonic", "explanation"]
+            }
+          }
+        }
+      };
+
+      try {
+        const result = await fetchGeminiWithRetry(payload);
+        const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+        const arr = JSON.parse(text);
+        let added = 0;
+        arr.forEach((item, idx) => {
+          if (item.stem && Array.isArray(item.options) && item.options.length === 5 && item.answer >= 0 && item.answer <= 4) {
+            state.customQuestions.push({
+              id: `AI_${Date.now()}_${idx}`,
+              category: state.category,
+              subject: item.subject || topic,
+              type: item.type || 'A1',
+              syllabusTag: item.syllabusTag || 'AI新纲精编',
+              isNew2026: item.isNew2026 ?? true,
+              stem: item.stem,
+              options: item.options,
+              answer: item.answer,
+              keyPoint: item.keyPoint || topic,
+              mnemonic: item.mnemonic || '理解机制，对比记忆',
+              explanation: item.explanation || 'AI 依据2026新考纲生成解析'
+            });
+            added++;
+          }
+        });
+        saveState();
+        showToast(`成功生成并入库 ${added} 道新题！`, 'success');
+        if (added > 0) {
+          const newSlice = state.customQuestions.slice(-added);
+          startQuizSession(`AI 智能出题 · ${topic}`, newSlice, false);
+        }
+      } catch (e) {
+        showToast('AI 出题暂不可用，请检查网络后重试', 'error');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = oldText; }
+      }
+    }
+
+    async function askAiAboutQuestion(qId) {
+      const q = getAllQuestions().find(item => item.id === qId);
+      if (!q) return;
+      const btn = document.getElementById(`ai-ask-btn-${qId}`);
+      if (btn) { btn.disabled = true; btn.textContent = 'AI 名师正在整理深度精讲与易混鉴别...'; }
+
+      const payload = {
+        contents: [{
+          parts: [{
+            text: `请作为2026国家执业医师考试辅导名师，对以下考题做精炼的深度精讲（150字以内），重点列出：① 为什么干扰项是错的；② 2026考纲下最容易混淆的对比考点。\n题干：${q.stem}\n选项：${q.options.map((o,i)=>OPTION_LETTERS[i]+'.'+o).join(' ')}\n正确答案：${OPTION_LETTERS[q.answer]}`
+          }]
+        }]
+      };
+
+      try {
+        const result = await fetchGeminiWithRetry(payload);
+        const reply = result?.candidates?.[0]?.content?.parts?.[0]?.text || '暂无返回内容';
+        aiExplanationCache[qId] = reply;
+        render();
+      } catch (e) {
+        showToast('AI 追问请求失败，请稍后重试', 'error');
+        if (btn) { btn.disabled = false; btn.textContent = '✨ AI 名师考点深度精讲 / 易混鉴别追问'; }
+      }
+    }
+
+    /*************************************************************************
+     * 13. JSON / CSV 题库导入导出与重置
+     *************************************************************************/
+    function downloadFile(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportBankJson() {
+      downloadFile(JSON.stringify(getAllQuestions(), null, 2), `yikaotong_2026_bank_${getTodayStr()}.json`, 'application/json');
+      showToast('已导出全部 JSON 题库', 'success');
+    }
+
+    function exportBankCsv() {
+      const headers = ['id','category','subject','type','syllabusTag','isNew2026','stem','A','B','C','D','E','answer','keyPoint','mnemonic','explanation'];
+      const rows = getAllQuestions().map(q => [
+        q.id, q.category, q.subject, q.type, q.syllabusTag, q.isNew2026, q.stem,
+        ...(q.options || ['','','','','']), OPTION_LETTERS[q.answer] || 'A',
+        q.keyPoint, q.mnemonic, q.explanation
+      ].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
+      downloadFile('\uFEFF' + [headers.join(','), ...rows].join('\n'), `yikaotong_2026_bank_${getTodayStr()}.csv`, 'text/csv;charset=utf-8');
+      showToast('已导出全部 CSV 题库', 'success');
+    }
+
+    function exportBackupState() {
+      downloadFile(JSON.stringify(state, null, 2), `yikaotong_backup_${getTodayStr()}.json`, 'application/json');
+      showToast('学习记录已备份', 'success');
+    }
+
+    function handleImportFile(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const text = e.target.result;
+        if (file.name.endsWith('.json')) {
+          try {
+            const arr = JSON.parse(text);
+            if (!Array.isArray(arr)) throw new Error();
+            let added = 0;
+            arr.forEach((item, idx) => {
+              if (item.stem && Array.isArray(item.options) && item.options.length === 5) {
+                state.customQuestions.push({
+                  id: item.id || `IMP_${Date.now()}_${idx}`,
+                  category: SYLLABUS_2026_INFO[item.category] ? item.category : state.category,
+                  subject: item.subject || '导入科目',
+                  type: item.type || 'A1',
+                  syllabusTag: item.syllabusTag || '导入题库',
+                  isNew2026: Boolean(item.isNew2026),
+                  stem: item.stem,
+                  options: item.options,
+                  answer: typeof item.answer === 'number' ? item.answer : Math.max(0, OPTION_LETTERS.indexOf(String(item.answer).toUpperCase())),
+                  keyPoint: item.keyPoint || '自定义考点',
+                  mnemonic: item.mnemonic || '勤练精记',
+                  explanation: item.explanation || '暂无解析'
+                });
+                added++;
+              }
+            });
+            saveState();
+            render();
+            showToast(`成功导入 ${added} 道 JSON 题目`, 'success');
+          } catch {
+            showToast('JSON 格式解析失败', 'error');
+          }
+        } else {
+          // 简易 CSV 解析
+          const lines = text.split(/\r?\n/).filter(l => l.trim());
+          let added = 0;
+          for (let i = 1; i < lines.length; i++) {
+            const cols = lines[i].match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g)?.map(c => c.replace(/^"|"$/g, '').replace(/""/g, '"'));
+            if (cols && cols.length >= 13) {
+              state.customQuestions.push({
+                id: cols[0] || `CSV_${Date.now()}_${i}`,
+                category: SYLLABUS_2026_INFO[cols[1]] ? cols[1] : state.category,
+                subject: cols[2] || '导入科目',
+                type: cols[3] || 'A1',
+                syllabusTag: cols[4] || 'CSV导入',
+                isNew2026: cols[5] === 'true',
+                stem: cols[6],
+                options: [cols[7], cols[8], cols[9], cols[10], cols[11]],
+                answer: Math.max(0, OPTION_LETTERS.indexOf((cols[12] || 'A').toUpperCase())),
+                keyPoint: cols[13] || '自定义考点',
+                mnemonic: cols[14] || '勤练精记',
+                explanation: cols[15] || '暂无解析'
+              });
+              added++;
+            }
+          }
+          saveState();
+          render();
+          showToast(`成功导入 ${added} 道 CSV 题目`, 'success');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function confirmResetProgress() {
+      showModal({
+        title: '重置刷题进度？',
+        bodyHtml: '<p>此操作将清空答题历史、错题本与打卡记录（保留自定义题库），确定继续吗？</p>',
+        buttons: [
+          { text: '取消', onClick: closeModal },
+          {
+            text: '确认重置', danger: true, onClick: () => {
+              state.history = {};
+              state.wrongBook = {};
+              state.dailyLog = {};
+              state.streakDays = 1;
+              saveState();
+              closeModal();
+              render();
+              showToast('进度已重置', 'success');
+            }
+          }
+        ]
+      });
+    }
+
+    /*************************************************************************
+     * 14. 全局渲染与键盘快捷键
+     *************************************************************************/
+    function render() {
+      const main = document.getElementById('main-content');
+      switch (currentView) {
+        case 'home': main.innerHTML = renderHome(); break;
+        case 'practice_hub': main.innerHTML = renderPracticeHub(); break;
+        case 'quiz':
+        case 'mock_exam':
+          main.innerHTML = renderQuizView();
+          bindQuizTouchSwipe();
+          break;
+        case 'mock_setup': main.innerHTML = renderMockSetup(); break;
+        case 'mock_report': main.innerHTML = renderMockReport(); break;
+        case 'wrong': main.innerHTML = renderWrongView(); break;
+        case 'bank_ai': main.innerHTML = renderBankAiView(); break;
+        default: main.innerHTML = renderHome();
+      }
+      updateNavHighlight();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (currentView !== 'quiz' && currentView !== 'mock_exam') return;
+      if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') return;
+      const key = e.key.toUpperCase();
+      const idx = OPTION_LETTERS.indexOf(key);
+      if (idx >= 0) handleSelectOption(idx);
+      else if (e.key === 'ArrowLeft') prevQuestion();
+      else if (e.key === 'ArrowRight') nextQuestion();
+    });
+
+    // 启动初始化
+    applyTheme();
+    render();
+  </script>
+
+<script>
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').catch(function (err) {
+        console.warn('SW register skipped:', err);
+      });
+    });
+  }
+</script>
+</body>
+</html>

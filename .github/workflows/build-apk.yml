@@ -1,0 +1,84 @@
+name: 构建并发布 Android 安装包 (APK)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. 拉取仓库代码
+        uses: actions/checkout@v4
+
+      - name: 2. 安装 Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 3. 安装 JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: 4. 安装依赖并预处理前端页面
+        run: |
+          npm install
+          npm run prepare:web
+
+      - name: 5. 生成并同步 Capacitor Android 工程
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          node scripts/setup-android-icons.js
+          npx cap sync android
+
+      - name: 6. 编译 Android Debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: 7. 整理 APK 产物命名
+        run: |
+          mkdir -p release-assets
+          cp android/app/build/outputs/apk/debug/app-debug.apk release-assets/yikaotong-pro-android.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk "release-assets/yikaotong-pro-v2026.${GITHUB_RUN_NUMBER}.apk"
+
+      - name: 8. 上传 Actions Artifact 备份
+        uses: actions/upload-artifact@v4
+        with:
+          name: yikaotong-pro-android-apk
+          path: release-assets/yikaotong-pro-android.apk
+          retention-days: 30
+
+      - name: 9. 自动发布 GitHub Release（生成固定最新下载直链）
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v2026.${GITHUB_RUN_NUMBER}"
+          TITLE="医考通 Pro 2026新考纲版 (Build #${GITHUB_RUN_NUMBER})"
+          COMMIT_MSG="$(git log -1 --pretty=%s)"
+          NOTES=$(cat <<EOF
+          ## 医考通 Pro · Android 自动构建版
+
+          - **构建编号**：#${GITHUB_RUN_NUMBER}
+          - **提交说明**：${COMMIT_MSG}
+          - **固定最新版直链**：\`https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/yikaotong-pro-android.apk\`
+
+          > 提示：更新版本时请直接覆盖安装，**不要先卸载旧版**，以免清除本地刷题记录与错题本。
+          EOF
+          )
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release-assets/*.apk --clobber
+          else
+            gh release create "$TAG" release-assets/*.apk               --title "$TITLE"               --notes "$NOTES"               --latest
+          fi
