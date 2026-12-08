@@ -1,15 +1,17 @@
 /*************************************************************************
  * 视图：首页
  *************************************************************************/
-function ringSvg(pct, { size = 96, stroke = 8, color = 'var(--c-brand)', track = 'rgb(var(--c-surface-2))', label = '', sub = '' } = {}) {
+function ringSvg(pct, { size = 96, stroke = 8, color = 'rgb(var(--c-brand))', track = 'rgb(var(--c-surface-2))', label = '', sub = '' } = {}) {
   const p = clamp(pct, 0, 100);
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
+  // 0% 时保留一小段起点弧（圆头端帽），避免看起来像"环没画完"
+  const shown = p === 0 ? 0.012 : p;
   return `<div class="relative shrink-0" style="width:${size}px;height:${size}px">
     <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" class="-rotate-90">
       <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${track}" stroke-width="${stroke}"/>
       <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${color}" stroke-width="${stroke}" stroke-linecap="round"
-        class="ring-anim" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c - (p / 100) * c).toFixed(1)}"/>
+        class="ring-anim" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c - (shown / 100) * c).toFixed(1)}"/>
     </svg>
     <div class="absolute inset-0 flex flex-col items-center justify-center">
       <span class="tnum font-semibold leading-none" style="font-size:${Math.round(size * 0.26)}px">${label}</span>
@@ -81,21 +83,27 @@ VIEWS.home = {
                 </div>
                 <p class="text-[13px] text-ink2 mt-1.5 leading-snug">设置下一次考试日期即可继续倒计时</p>
               `}
-              <button class="mt-1 -mb-1 py-2 inline-flex items-center gap-1 text-[12.5px] text-ink2 rounded-lg active:opacity-60" data-act="examDate">
-                ${icon('calendar', 'w-3.5 h-3.5')}
-                <span class="tnum">${cnDate(examDateOf())}</span>
-                <span class="text-ink3">· 目标 ${META.categories[S.cat].scores[S.lvl].pass} 分</span>
-              </button>
+              ${days > 0 ? `
+                <button class="mt-1 -mb-1 py-2 inline-flex items-center gap-1 text-[12.5px] text-ink2 rounded-lg active:opacity-60" data-act="examDate">
+                  ${icon('calendar', 'w-3.5 h-3.5')}
+                  <span class="tnum">${cnDate(examDateOf())}</span>
+                  <span class="text-ink3">· 目标 ${META.categories[S.cat].scores[S.lvl].pass} 分</span>
+                </button>
+              ` : `
+                <button class="mt-2 py-2.5 px-3 rounded-xl border border-line inline-flex items-center gap-1.5 text-[13px] font-medium text-brandtx active:opacity-70" data-act="examDate">
+                  ${icon('calendar', 'w-4 h-4')}<span>设置下一次考试日期</span>${icon('chevron', 'w-3.5 h-3.5')}
+                </button>
+              `}
             </div>
             ${ringSvg(goalPct, { size: 88, stroke: 7, label: `${today}`, sub: `/ ${goal}` })}
           </div>
           <div class="relative mt-4 flex gap-2.5">
             <button class="btn-primary h-11 flex-1 text-[15px]" data-act="resume">
-              ${icon('play', 'w-4 h-4', true)}<span>${st.done ? '继续刷题' : '开始刷题'}</span>
+              ${icon(st.done ? 'arrowRight' : 'play', 'w-4 h-4', true)}<span>${st.done ? '继续刷题' : '开始刷题'}</span>
             </button>
-            <button class="btn-soft h-11 px-4 text-[14px]" data-act="wrongRedo" ${wrongN ? '' : 'disabled'}>
-              ${icon('flag', 'w-4 h-4')}<span>错题 ${wrongN}</span>
-            </button>
+            ${wrongN
+              ? `<button class="btn-soft h-11 px-4 text-[14px]" data-act="wrongRedo">${icon('flag', 'w-4 h-4')}<span>错题 ${wrongN}</span></button>`
+              : `<div class="h-11 px-3.5 rounded-xl border border-line grid place-items-center text-[12.5px] text-ink3">暂无错题</div>`}
           </div>
         </div>
       </section>
@@ -105,14 +113,14 @@ VIEWS.home = {
           <h2 class="h2">今日计划</h2>
           <span class="cap tnum">${today} / ${goal} 题</span>
         </div>
-        <div class="card divide-y divide-line/70">
+        <div class="card overflow-hidden divide-y divide-line/70">
           <button class="w-full flex items-center gap-3 p-4 text-left press" data-act="plan-new">
             <span class="w-9 h-9 rounded-xl bg-brand/10 text-brandtx grid place-items-center shrink-0">${icon('flame', 'w-[18px] h-[18px]')}</span>
             <span class="flex-1 min-w-0">
               <span class="block text-[14.5px] font-medium">2026 新纲变动专练</span>
               <span class="block cap mt-0.5 tnum">${newDone} / ${newQ.length} 题已掌握</span>
             </span>
-            <span class="flex items-center gap-2 shrink-0">
+            <span class="flex items-center gap-1.5 shrink-0 w-[62px] justify-end">
               <span class="cap tnum">${Math.round((newDone / Math.max(1, newQ.length)) * 100)}%</span>
               ${icon('chevron', 'w-4 h-4 text-ink3')}
             </span>
@@ -123,7 +131,7 @@ VIEWS.home = {
               <span class="block text-[14.5px] font-medium">按科目推进</span>
               <span class="block cap mt-0.5 tnum">本类别覆盖率 ${st.coverage}%</span>
             </span>
-            ${icon('chevron', 'w-4 h-4 text-ink3')}
+            <span class="flex items-center justify-end shrink-0 w-[62px]">${icon('chevron', 'w-4 h-4 text-ink3')}</span>
           </button>
           <button class="w-full flex items-center gap-3 p-4 text-left press" data-act="weak">
             <span class="w-9 h-9 rounded-xl bg-warn/10 text-warntx grid place-items-center shrink-0">${icon('target', 'w-[18px] h-[18px]')}</span>
@@ -131,7 +139,7 @@ VIEWS.home = {
               <span class="block text-[14.5px] font-medium">${weak.length ? '薄弱科目强化' : '薄弱项诊断'}</span>
               <span class="block cap mt-0.5 truncate">${weak.length ? weak.map((w) => w.sub).join(' · ') : '做题满 2 道后自动分析'}</span>
             </span>
-            ${icon('chevron', 'w-4 h-4 text-ink3')}
+            <span class="flex items-center justify-end shrink-0 w-[62px]">${icon('chevron', 'w-4 h-4 text-ink3')}</span>
           </button>
         </div>
       </section>
@@ -143,7 +151,7 @@ VIEWS.home = {
         </div>
         <div class="grid grid-cols-3 gap-3">
           ${[
-            { k: st.acc ? st.acc + '%' : '—', l: '正确率', c: 'text-ink' },
+            { k: st.done ? st.acc + '%' : '0%', l: '正确率', c: 'text-ink' },
             { k: st.done, l: '已练题数', c: 'text-ink' },
             { k: streakNow(), l: '连续天数', c: 'text-ink' },
           ]
@@ -166,7 +174,7 @@ VIEWS.home = {
             </span>
             <span class="flex items-center gap-0.5 text-[12.5px] text-brandtx">${S.seen ? '查看' : '查看变动'}${icon('chevron', 'w-3.5 h-3.5')}</span>
           </button>
-          <p class="cap mt-2 leading-relaxed">${esc(META.categories[S.cat].points[0])}</p>
+          <p class="cap mt-2 leading-relaxed clamp-2">${esc(META.categories[S.cat].points[0])}</p>
         </div>
       </section>
 
@@ -175,14 +183,18 @@ VIEWS.home = {
   },
   mount() {
     const app = document.getElementById('app');
-    app.querySelector('[data-act="cat"]').onclick = openCategorySheet;
-    app.querySelector('[data-act="theme"]').onclick = () => { cycleTheme(); render(); };
-    app.querySelector('[data-act="examDate"]').onclick = openExamDateSheet;
-    app.querySelector('[data-act="resume"]').onclick = resumePractice;
-    app.querySelector('[data-act="wrongRedo"]').onclick = () => redoWrong();
-    app.querySelector('[data-act="plan-new"]').onclick = () => startDrill(newQuestions(), '2026 新纲变动专练');
-    app.querySelector('[data-act="weak"]').onclick = startWeakDrill;
-    app.querySelector('[data-act="syllabus"]').onclick = openSyllabusSheet;
+    const on = (name, fn) => {
+      const el = app.querySelector(`[data-act="${name}"]`);
+      if (el) el.onclick = fn;
+    };
+    on('cat', openCategorySheet);
+    on('theme', () => { cycleTheme(); render(); });
+    on('examDate', openExamDateSheet);
+    on('resume', resumePractice);
+    on('wrongRedo', () => startDrill(allQuestions().filter((q) => S.wrong[q.id]), '错题重做'));
+    on('plan-new', () => startDrill(newQuestions(), '2026 新纲变动专练'));
+    on('weak', startWeakDrill);
+    on('syllabus', openSyllabusSheet);
   },
 };
 

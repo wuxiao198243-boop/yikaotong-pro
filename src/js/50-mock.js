@@ -75,7 +75,8 @@ VIEWS.mock = {
   },
   mount() {
     const app = document.getElementById('app');
-    app.querySelector('[data-act="cat"]').onclick = openCategorySheet;
+    const on = (sel, fn) => { const el = app.querySelector(sel); if (el) el.onclick = fn; };
+    on('[data-act="cat"]', openCategorySheet);
 
     const state = { count: 10, scope: 'cat', mins: 20 };
     app.querySelectorAll('[data-group]').forEach((g) => {
@@ -91,7 +92,7 @@ VIEWS.mock = {
       });
     });
 
-    app.querySelector('[data-act="launch"]').onclick = () => {
+    on('[data-act="launch"]', () => {
       const pool = state.scope === 'all' ? allQuestions() : catQuestions();
       const n = Math.min(state.count, pool.length);
       const qs = shuffle(pool).slice(0, n);
@@ -102,7 +103,7 @@ VIEWS.mock = {
         minutes: state.mins,
         from: 'mock',
       });
-    };
+    });
 
     const clear = app.querySelector('[data-act="clear"]');
     if (clear)

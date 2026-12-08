@@ -104,8 +104,9 @@ VIEWS.review = {
     }
     const clr = app.querySelector('[data-clear]');
     if (clr) clr.onclick = () => { RT.q = ''; render(); };
-    app.querySelector('[data-act="filter"]').onclick = openSubjectFilter;
-    app.querySelector('[data-act="setting"]').onclick = openReviewSetting;
+    const on = (sel, fn) => { const el = app.querySelector(sel); if (el) el.onclick = fn; };
+    on('[data-act="filter"]', openSubjectFilter);
+    on('[data-act="setting"]', openReviewSetting);
     const redo = app.querySelector('[data-act="redo"]');
     if (redo) redo.onclick = () => {
       const { list } = reviewList();

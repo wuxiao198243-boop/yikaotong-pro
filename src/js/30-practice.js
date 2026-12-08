@@ -74,14 +74,15 @@ VIEWS.practice = {
   },
   mount() {
     const app = document.getElementById('app');
-    app.querySelector('[data-act="cat"]').onclick = openCategorySheet;
-    app.querySelector('[data-act="seq"]').onclick = () => startDrill(catQuestions(), `${S.cat} · 顺序刷题`);
-    app.querySelector('[data-act="random"]').onclick = () => startDrill(shuffle(catQuestions()).slice(0, 15), '随机 15 题');
-    app.querySelector('[data-act="new"]').onclick = () => startDrill(newQuestions(), '2026 新纲变动专练');
-    app.querySelector('[data-act="recite"]').onclick = () => {
+    const on = (sel, fn) => { const el = app.querySelector(sel); if (el) el.onclick = fn; };
+    on('[data-act="cat"]', openCategorySheet);
+    on('[data-act="seq"]', () => startDrill(catQuestions(), `${S.cat} · 顺序刷题`));
+    on('[data-act="random"]', () => startDrill(shuffle(catQuestions()).slice(0, 15), '随机 15 题'));
+    on('[data-act="new"]', () => startDrill(newQuestions(), '2026 新纲变动专练'));
+    on('[data-act="recite"]', () => {
       S.mode = 'recite'; save(true);
       startDrill(catQuestions(), `${S.cat} · 背题速记`);
-    };
+    });
     app.querySelectorAll('[data-sub]').forEach((b) => {
       b.onclick = () => {
         const sub = b.dataset.sub;

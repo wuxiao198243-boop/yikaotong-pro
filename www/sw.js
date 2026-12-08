@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ykt-v2-cfcbe5ac42';
+const CACHE_NAME = 'ykt-v2-ec885c9202';
 const CORE_ASSETS = [
   './',
   './index.html',

@@ -5,7 +5,7 @@ const ICON = {
   home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V9.5"/><path d="M9.5 21v-6h5v6"/>',
   book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H19v3H6.5A2.5 2.5 0 0 1 4 20.5z"/>',
   target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/>',
-  flag: '<path d="M5 21V4.5"/><path d="M5 5h9.5l-1.2 3.2a2 2 0 0 0 0 1.6L14.5 13H5"/>',
+  flag: '<path d="M5 21V3.5"/><path d="M5 4.5h10.2a1 1 0 0 1 .92 1.4l-1.35 2.85a1 1 0 0 0 0 .9l1.35 2.85a1 1 0 0 1-.92 1.4H5"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4.5 21c0-4 3.4-6.5 7.5-6.5s7.5 2.5 7.5 6.5"/>',
   back: '<path d="M15 19l-7-7 7-7"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
