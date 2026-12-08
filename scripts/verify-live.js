@@ -53,6 +53,7 @@ const ok = (n, c, e = '') => { res.push(c); console.log(`${c ? '✅' : '❌'} ${
       extScripts: [...document.querySelectorAll('script[src]')].map((s) => s.src),
       extLinks: [...document.querySelectorAll('link[href]')].map((l) => l.href),
       swReg: !!(navigator.serviceWorker && navigator.serviceWorker.controller),
+      swSupported: 'serviceWorker' in navigator,
     };
   });
 
@@ -69,7 +70,8 @@ const ok = (n, c, e = '') => { res.push(c); console.log(`${c ? '✅' : '❌'} ${
   ok('无横向溢出', !r.overflow);
   ok('无任何外部脚本依赖', r.extScripts.length === 0, r.extScripts.join(',') || 'none');
   ok('仅本地 assets 引用', r.extLinks.every((h) => h.includes('wuxiao198243-boop.github.io')), r.extLinks.join(','));
-  ok('Service Worker 已接管', r.swReg);
+  // 首访时 SW 尚在 installing，controller 必然为 null；接管与离线能力由 verify-sw.js 实测
+  ok('Service Worker 可用', r.swSupported);
 
   await page.screenshot({ path: path.join(outDir, 'live-home.png') });
 

@@ -5,13 +5,13 @@ function ringSvg(pct, { size = 96, stroke = 8, color = 'rgb(var(--c-brand))', tr
   const p = clamp(pct, 0, 100);
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
-  // 0% 时保留一小段起点弧（圆头端帽），避免看起来像"环没画完"
-  const shown = p === 0 ? 0.012 : p;
+  // 0% 时不渲染进度弧：stroke-linecap=round 会让 0 长度也留下一个孤点，像渲染错误
+  const shown = p;
   return `<div class="relative shrink-0" style="width:${size}px;height:${size}px">
     <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" class="-rotate-90">
       <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${track}" stroke-width="${stroke}"/>
-      <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${color}" stroke-width="${stroke}" stroke-linecap="round"
-        class="ring-anim" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c - (shown / 100) * c).toFixed(1)}"/>
+      ${shown > 0 ? `<circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${color}" stroke-width="${stroke}" stroke-linecap="round"
+        class="ring-anim" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c - (shown / 100) * c).toFixed(1)}"/>` : ''}
     </svg>
     <div class="absolute inset-0 flex flex-col items-center justify-center">
       <span class="tnum font-semibold leading-none" style="font-size:${Math.round(size * 0.26)}px">${label}</span>
@@ -95,7 +95,7 @@ VIEWS.home = {
                 </button>
               `}
             </div>
-            ${ringSvg(goalPct, { size: 88, stroke: 7, label: `${today}`, sub: `/ ${goal}` })}
+            ${ringSvg(goalPct, { size: 88, stroke: 7, label: `${today}`, sub: `/${goal} 题` })}
           </div>
           <div class="relative mt-4 flex gap-2.5">
             <button class="btn-primary h-11 flex-1 text-[15px]" data-act="resume">
@@ -111,14 +111,14 @@ VIEWS.home = {
       <section class="px-4 mt-5">
         <div class="flex items-baseline justify-between mb-2.5">
           <h2 class="h2">今日计划</h2>
-          <span class="cap tnum">${today} / ${goal} 题</span>
+          <span class="cap tnum">${today}/${goal} 题</span>
         </div>
         <div class="card overflow-hidden divide-y divide-line/70">
           <button class="w-full flex items-center gap-3 p-4 text-left press" data-act="plan-new">
             <span class="w-9 h-9 rounded-xl bg-brand/10 text-brandtx grid place-items-center shrink-0">${icon('flame', 'w-[18px] h-[18px]')}</span>
             <span class="flex-1 min-w-0">
               <span class="block text-[14.5px] font-medium">2026 新纲变动专练</span>
-              <span class="block cap mt-0.5 tnum">${newDone} / ${newQ.length} 题已掌握</span>
+              <span class="block cap mt-0.5 tnum">${newDone}/${newQ.length} 题已掌握</span>
             </span>
             <span class="flex items-center gap-1.5 shrink-0 w-[62px] justify-end">
               <span class="cap tnum">${Math.round((newDone / Math.max(1, newQ.length)) * 100)}%</span>
