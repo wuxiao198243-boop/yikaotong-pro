@@ -1,4 +1,4 @@
-const CACHE_NAME = 'yikaotong-pro-2026-v2';
+const CACHE_NAME = 'ykt-v2-cfcbe5ac42';
 const CORE_ASSETS = [
   './',
   './index.html',

@@ -29,8 +29,17 @@ jobs:
         with:
           node-version: '20'
 
-      - name: 预处理 PWA 标签与 Service Worker
-        run: node scripts/prepare-web.js
+      - name: 安装依赖并构建前端产物（Tailwind 本地编译，无 CDN 依赖）
+        run: |
+          npm ci
+          npm run build
+
+      - name: 校验产物不含运行时 CDN
+        run: |
+          if grep -q "cdn.tailwindcss.com" www/index.html; then
+            echo "::error::产物仍在引用 Tailwind CDN"
+            exit 1
+          fi
 
       - name: 配置 GitHub Pages
         uses: actions/configure-pages@v5

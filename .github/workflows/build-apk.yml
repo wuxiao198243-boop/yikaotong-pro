@@ -27,10 +27,20 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: 4. 安装依赖并预处理前端页面
+      - name: 4. 安装依赖并构建前端产物（Tailwind 本地编译，无 CDN 依赖）
         run: |
-          npm install
-          npm run prepare:web
+          npm ci
+          npm run build
+
+      - name: 4.1 校验产物（题库门禁 + 单文件输出）
+        run: |
+          test -f www/index.html
+          test -f www/build.json
+          if grep -q "cdn.tailwindcss.com" www/index.html; then
+            echo "::error::产物仍在引用 Tailwind CDN，离线会渲染为无样式文本"
+            exit 1
+          fi
+          node -e "const b=require('./www/build.json');console.log('build='+b.build+' questions='+b.questions);if(b.questions<1)process.exit(1)"
 
       - name: 5. 生成并同步 Capacitor Android 工程
         run: |

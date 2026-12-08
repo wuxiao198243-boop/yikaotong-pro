@@ -3,5 +3,9 @@ android/
 ios/
 dist/
 release-assets/
+.build.css
 .DS_Store
 *.log
+.hermes_*
+.shots/
+shots/

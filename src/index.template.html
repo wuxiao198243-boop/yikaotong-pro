@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="医考通" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#ffffff" id="meta-theme-color" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>医考通 Pro · 2026 医师资格考试刷题</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <style>/*__CSS__*/</style>
+</head>
+<body data-cat="临床" data-font="md">
+  <!-- 载入前的首屏骨架，避免白闪 -->
+  <div id="boot" class="fixed inset-0 z-[60] grid place-items-center bg-bg">
+    <div class="flex flex-col items-center gap-3">
+      <div class="w-11 h-11 rounded-2xl bg-brand grid place-items-center text-white">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      </div>
+      <span class="cap">医考通 Pro</span>
+    </div>
+  </div>
+
+  <div id="app" class="mx-auto w-full max-w-[520px] min-h-screen bg-bg relative"></div>
+
+  <div id="toast-root" class="fixed left-0 right-0 top-0 z-[70] flex flex-col items-center gap-2 px-4 pt-3 pointer-events-none"></div>
+  <div id="modal-root" class="fixed inset-0 z-[60] hidden items-end sm:items-center justify-center bg-ink/40 backdrop-blur-[2px] px-0 sm:px-4"></div>
+  <div id="sheet-root" class="fixed inset-0 z-[65] hidden items-end justify-center bg-ink/40 backdrop-blur-[2px]"></div>
+
+  <script>/*__JS__*/</script>
+  <script>
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
+    }
+  </script>
+  <noscript><div class="p-6 text-center sub">请开启 JavaScript 以使用医考通 Pro。</div></noscript>
+</body>
+</html>
