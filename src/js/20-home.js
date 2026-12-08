@@ -1,6 +1,16 @@
 /*************************************************************************
  * 视图：首页
  *************************************************************************/
+/** 确定性的文本截断：按字符数截断并在末尾加省略号（不依赖 CSS line-clamp） */
+function shorten(str, n) {
+  const t = String(str || '').trim();
+  if (t.length <= n) return t;
+  // 尽量在标点处断开，避免截在词中间
+  const cut = t.slice(0, n);
+  const m = cut.match(/^[\s\S]*[，。；：、,.;:]/);
+  return (m ? m[0] : cut).replace(/[，。；：、,.;:]$/, '') + '…';
+}
+
 function ringSvg(pct, { size = 96, stroke = 8, color = 'rgb(var(--c-brand))', track = 'rgb(var(--c-surface-2))', label = '', sub = '' } = {}) {
   const p = clamp(pct, 0, 100);
   const r = (size - stroke) / 2;
@@ -174,7 +184,7 @@ VIEWS.home = {
             </span>
             <span class="flex items-center gap-0.5 text-[12.5px] text-brandtx">${S.seen ? '查看' : '查看变动'}${icon('chevron', 'w-3.5 h-3.5')}</span>
           </button>
-          <p class="cap mt-2 leading-relaxed clamp-2">${esc(META.categories[S.cat].points[0])}</p>
+          <p class="cap mt-2 leading-relaxed">${esc(shorten(META.categories[S.cat].points[0], 46))}</p>
         </div>
       </section>
 

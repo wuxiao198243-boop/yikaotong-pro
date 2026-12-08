@@ -114,8 +114,9 @@ body[data-font="lg"] { --q-stem: 18.5px; --q-opt: 16.5px; }
   .page-pb { padding-bottom: calc(86px + var(--safe-bottom)); }
   .no-scrollbar::-webkit-scrollbar { display: none; }
   .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-  .clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .clamp-3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  /* 注意：必须显式 !important，否则被同页面其它 display 规则覆盖后只剩硬裁、不出省略号 */
+  .clamp-2 { display: -webkit-box !important; -webkit-line-clamp: 2 !important; -webkit-box-orient: vertical !important; overflow: hidden !important; }
+  .clamp-3 { display: -webkit-box !important; -webkit-line-clamp: 3 !important; -webkit-box-orient: vertical !important; overflow: hidden !important; }
 }
 
 /* ---- 动效：克制、快速、iOS 手感 ---- */
