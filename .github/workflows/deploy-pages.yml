@@ -14,6 +14,10 @@ concurrency:
   group: "pages"
   cancel-in-progress: false
 
+# 说明：不要用 "Re-run failed jobs" 重跑本工作流 —— 重跑会在同一次 run 内
+# 再上传一个同名 github-pages artifact，deploy-pages 检测到 2 个会直接失败。
+# 需要重试时用 "Re-run all jobs" 或重新 push。
+
 jobs:
   deploy:
     environment:
@@ -48,6 +52,27 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: './www'
+
+      # 实测：artifact 上传完成到可被 deploy-pages 查询之间存在秒级延迟，
+      # 立即部署会报 "Found 0 artifact"。等待 artifact 服务可见后再部署。
+      - name: 等待 artifact 就绪
+        run: |
+          NAME="github-pages"
+          for i in $(seq 1 20); do
+            COUNT=$(curl -s \
+              -H "Authorization: Bearer ${{ github.token }}" \
+              -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts?name=${NAME}&per_page=100" \
+              | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{const j=JSON.parse(s);console.log((j.artifacts||[]).length)}catch(e){console.log(-1)}})")
+            echo "第 ${i} 次检查：找到 ${COUNT} 个 ${NAME} artifact"
+            if [ "$COUNT" = "1" ]; then exit 0; fi
+            if [ "$COUNT" != "0" ] && [ "$COUNT" != "-1" ]; then
+              echo "::warning::同名 artifact 数量异常（${COUNT}），历史重复上传会导致部署失败"
+            fi
+            sleep 6
+          done
+          echo "::error::等待 artifact 就绪超时"
+          exit 1
 
       - name: 部署到 GitHub Pages
         id: deployment
